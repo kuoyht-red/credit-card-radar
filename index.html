@@ -3,6 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="robots" content="noindex, nofollow, noarchive" />
+  <meta name="googlebot" content="noindex, nofollow" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="刷哪張" />
@@ -19,8 +21,26 @@
 <body class="m-0 p-0 antialiased transition-colors duration-200">
   <div id="theme-wrapper" class="min-h-screen bg-slate-50 text-slate-900 transition-colors duration-200">
 
+    <!-- 私人通關密碼鎖定畫面（密碼不寫在前端，首次輸對自動記住） -->
+    <div id="lock-overlay" class="fixed inset-0 z-50 bg-slate-100/95 backdrop-blur-md flex items-center justify-center p-4">
+      <form onsubmit="submitPasscode(event)" class="w-full max-w-sm bg-white border border-slate-200 rounded-3xl p-6 shadow-xl space-y-4 text-center">
+        <div class="w-14 h-14 mx-auto rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white flex items-center justify-center text-2xl shadow-md">🔒</div>
+        <div>
+          <h2 class="text-lg font-extrabold text-slate-900">私人信用卡優惠雷達</h2>
+          <p class="text-xs text-slate-500 mt-1">請輸入個人通關密碼解鎖（輸入一次後本裝置將自動記住）</p>
+        </div>
+        <div class="space-y-2 text-left">
+          <input id="input-passcode" type="password" inputmode="numeric" autocomplete="current-password" placeholder="請輸入通關密碼..." class="w-full px-4 py-3 rounded-xl border border-slate-300 bg-slate-50 text-center text-base font-bold tracking-widest focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white" />
+          <div id="lock-error" class="hidden text-xs font-bold text-rose-600 text-center"></div>
+        </div>
+        <button id="btn-unlock" type="submit" class="w-full py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-extrabold shadow-sm transition">
+          🔓 解鎖並載入我的卡片
+        </button>
+      </form>
+    </div>
+
     <!-- 首次載入中畫面（若已有本機快取會瞬間跳過，背景靜默同步） -->
-    <div id="loading-overlay" class="fixed inset-0 z-50 bg-slate-50/95 backdrop-blur-sm flex flex-col items-center justify-center gap-3">
+    <div id="loading-overlay" class="hidden fixed inset-0 z-40 bg-slate-50/95 backdrop-blur-sm flex flex-col items-center justify-center gap-3">
       <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white flex items-center justify-center text-2xl animate-pulse shadow-lg">⚡</div>
       <div class="text-sm font-extrabold text-slate-800">正在同步你的 Google 雲端信用卡資料庫...</div>
       <div class="text-xs text-slate-500">跨帳號安全連線中，下次開啟將 0.1 秒瞬間載入</div>
@@ -50,6 +70,7 @@
 
           <div class="flex items-center gap-1.5 shrink-0">
             <button onclick="refreshFromCloud(true)" title="立即重新同步雲端試算表" class="px-2.5 py-1.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs font-semibold transition">🔄</button>
+            <button onclick="lockApp()" title="登出並上鎖（清除本機記住的密碼）" class="px-2.5 py-1.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-rose-50 hover:border-rose-200 text-xs font-semibold transition">🔒</button>
             <a id="sheet-link" href="https://docs.google.com/spreadsheets/d/17ZCMyk4dvmqh7WnIF6sdGmLuihkxW48R_W7oYy2Uy_A/edit" target="_blank" title="開啟 Google 雲端試算表" class="hidden sm:inline-flex px-2.5 py-1.5 rounded-xl border border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 text-xs font-bold transition">📊 試算表</a>
             <button id="btn-theme" onclick="toggleDarkMode()" title="切換深色／淺色模式" class="px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs font-semibold flex items-center gap-1.5 transition">
               <span id="theme-icon">🌙</span>
@@ -272,6 +293,43 @@
     // 你的 Google Apps Script 雲端資料庫 API 網址（以無 Cookie 模式安全呼叫，徹底避開多帳號 Bug）
     const API_URL = 'https://script.google.com/macros/s/AKfycbyt-nyKzHekMCGyjxYVUX2VMrFZXbTH3voJIr4JTZEbzyr46KSRWG0zE7ChpzwH8AcScw/exec';
     const CACHE_KEY = 'tw_cc_radar_cache_v1';
+    const PASS_KEY = 'tw_cc_radar_pass_v1';
+
+    function getSavedPasscode() {
+      try { return localStorage.getItem(PASS_KEY) || ''; } catch (e) { return ''; }
+    }
+    function setSavedPasscode(k) {
+      try { localStorage.setItem(PASS_KEY, k); } catch (e) {}
+    }
+    function lockApp() {
+      try { localStorage.removeItem(PASS_KEY); localStorage.removeItem(CACHE_KEY); } catch (e) {}
+      state.cards = []; state.myWallet = {}; state.savedStores = [];
+      document.getElementById('input-passcode').value = '';
+      document.getElementById('lock-error').classList.add('hidden');
+      document.getElementById('lock-overlay').classList.remove('hidden');
+      showToast('🔒 已安全上鎖');
+    }
+    async function submitPasscode(e) {
+      e.preventDefault();
+      const inp = document.getElementById('input-passcode');
+      const errEl = document.getElementById('lock-error');
+      const btn = document.getElementById('btn-unlock');
+      const key = inp.value.trim();
+      if (!key) { errEl.textContent = '請輸入通關密碼'; errEl.classList.remove('hidden'); return; }
+      errEl.classList.add('hidden');
+      btn.disabled = true; btn.textContent = '驗證中...';
+      const ok = await refreshFromCloud(false, key);
+      btn.disabled = false; btn.textContent = '🔓 解鎖並載入我的卡片';
+      if (ok) {
+        setSavedPasscode(key);
+        document.getElementById('lock-overlay').classList.add('hidden');
+        showToast('🔓 解鎖成功，本裝置已自動記住！');
+      } else {
+        errEl.textContent = '❌ 通關密碼錯誤，請再試一次';
+        errEl.classList.remove('hidden');
+        inp.select();
+      }
+    }
 
     const CATEGORIES = [
       { id: 'all',           label: '🔥 全部熱門' },
@@ -317,42 +375,53 @@
       try { localStorage.setItem(CACHE_KEY, JSON.stringify(data)); } catch (e) {}
     }
 
-    async function refreshFromCloud(manual) {
+    async function refreshFromCloud(manual, overrideKey) {
+      const key = overrideKey !== undefined ? overrideKey : getSavedPasscode();
+      if (!key) { document.getElementById('lock-overlay').classList.remove('hidden'); return false; }
       const badge = document.getElementById('sync-badge');
       badge.textContent = '🔄';
       try {
-        const res = await fetch(API_URL + '?api=1&t=' + Date.now(), {
+        const res = await fetch(API_URL + '?api=1&key=' + encodeURIComponent(key) + '&t=' + Date.now(), {
           method: 'GET',
           credentials: 'omit',
           redirect: 'follow'
         });
         const json = await res.json();
+        if (json.unauthorized) {
+          if (overrideKey === undefined) lockApp();
+          return false;
+        }
         if (!json.ok) throw new Error(json.error || 'API 回傳錯誤');
         saveLocalCache(json.data);
         applyCloudData(json.data);
         badge.textContent = '☁️';
         if (manual) showToast('✅ 已與 Google 試算表同步最新資料！');
+        return true;
       } catch (err) {
         badge.textContent = '⚠️';
-        if (state.cards.length === 0) {
+        if (state.cards.length === 0 && overrideKey === undefined) {
           document.getElementById('loading-overlay').innerHTML =
             '<div class="p-6 text-center space-y-2"><div class="text-2xl">⚠️</div><div class="text-sm font-bold text-rose-700">暫時無法連線至雲端試算表</div><div class="text-xs text-slate-500">' + err.message + '</div><button onclick="location.reload()" class="mt-2 px-4 py-2 rounded-xl bg-blue-600 text-white text-xs font-bold">重新整理</button></div>';
-        } else {
+        } else if (overrideKey === undefined) {
           showToast('⚠️ 離線中，顯示本機快取資料');
         }
+        return false;
       }
     }
 
     async function postCloudAction(payload, successMsg) {
+      const key = getSavedPasscode();
+      if (!key) { lockApp(); return null; }
       try {
         const res = await fetch(API_URL, {
           method: 'POST',
           credentials: 'omit',
           redirect: 'follow',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify(payload)
+          body: JSON.stringify({ ...payload, key })
         });
         const json = await res.json();
+        if (json.unauthorized) { lockApp(); return null; }
         if (!json.ok) throw new Error(json.error || '寫入失敗');
         saveLocalCache({
           cards: state.cards,
@@ -369,12 +438,20 @@
     }
 
     function initApp() {
-      // 1. 先讀本機快取達成 0.1 秒瞬開（餐廳地下室也能秒查）
+      const savedKey = getSavedPasscode();
+      if (!savedKey) {
+        document.getElementById('lock-overlay').classList.remove('hidden');
+        document.getElementById('loading-overlay').classList.add('hidden');
+        return;
+      }
+      document.getElementById('lock-overlay').classList.add('hidden');
       try {
         const cached = localStorage.getItem(CACHE_KEY);
         if (cached) applyCloudData(JSON.parse(cached));
-      } catch (e) {}
-      // 2. 背景靜默向 Google 雲端試算表同步最新版本
+        else document.getElementById('loading-overlay').classList.remove('hidden');
+      } catch (e) {
+        document.getElementById('loading-overlay').classList.remove('hidden');
+      }
       refreshFromCloud(false);
     }
 
