@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="刷哪張" />
+  <meta name="theme-color" content="#2563eb" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2222%22 fill=%22%232563eb%22/><text x=%2250%25%22 y=%2255%25%22 dominant-baseline=%22central%22 text-anchor=%22middle%22 font-size=%2260%22>⚡</text></svg>" />
+  <title>刷哪張最划算｜個人信用卡優惠雷達</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .safe-bottom { padding-bottom: env(safe-area-inset-bottom, 12px); }
+  </style>
+</head>
+<body class="m-0 p-0 antialiased transition-colors duration-200">
+  <div id="theme-wrapper" class="min-h-screen bg-slate-50 text-slate-900 transition-colors duration-200">
+
+    <!-- 首次載入中畫面（若已有本機快取會瞬間跳過，背景靜默同步） -->
+    <div id="loading-overlay" class="fixed inset-0 z-50 bg-slate-50/95 backdrop-blur-sm flex flex-col items-center justify-center gap-3">
+      <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white flex items-center justify-center text-2xl animate-pulse shadow-lg">⚡</div>
+      <div class="text-sm font-extrabold text-slate-800">正在同步你的 Google 雲端信用卡資料庫...</div>
+      <div class="text-xs text-slate-500">跨帳號安全連線中，下次開啟將 0.1 秒瞬間載入</div>
+    </div>
+
+    <div class="pb-24 sm:pb-12">
+      <!-- App Header -->
+      <header id="app-header" class="sticky top-0 z-30 backdrop-blur-md bg-white/90 border-b border-slate-200 transition-colors">
+        <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white flex items-center justify-center font-bold text-lg shadow-sm shrink-0">⚡</div>
+            <div class="min-w-0">
+              <h1 class="text-base sm:text-lg font-extrabold tracking-tight truncate">刷哪張最划算</h1>
+              <p id="header-sub" class="text-xs text-slate-500 truncate"><span id="sync-badge">☁️</span> 更新：<span id="last-updated-text">同步中...</span></p>
+            </div>
+          </div>
+
+          <nav id="desktop-tabs" class="hidden sm:flex items-center gap-1 bg-slate-100 p-1 rounded-xl">
+            <button onclick="switchTab('search')" data-tab="search" class="nav-tab px-3.5 py-1.5 rounded-lg text-xs font-bold transition">🔍 查優惠</button>
+            <button onclick="switchTab('wallet')" data-tab="wallet" class="nav-tab px-3.5 py-1.5 rounded-lg text-xs font-bold transition">
+              💳 我的信用卡 <span id="badge-wallet-desktop" class="ml-1 px-1.5 py-0.5 rounded-full bg-blue-600 text-white text-xs">0</span>
+            </button>
+            <button onclick="switchTab('stores')" data-tab="stores" class="nav-tab px-3.5 py-1.5 rounded-lg text-xs font-bold transition">
+              🏪 常用愛店 <span id="badge-stores-desktop" class="ml-1 px-1.5 py-0.5 rounded-full bg-slate-300 text-slate-800 text-xs">0</span>
+            </button>
+          </nav>
+
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button onclick="refreshFromCloud(true)" title="立即重新同步雲端試算表" class="px-2.5 py-1.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs font-semibold transition">🔄</button>
+            <a id="sheet-link" href="https://docs.google.com/spreadsheets/d/17ZCMyk4dvmqh7WnIF6sdGmLuihkxW48R_W7oYy2Uy_A/edit" target="_blank" title="開啟 Google 雲端試算表" class="hidden sm:inline-flex px-2.5 py-1.5 rounded-xl border border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 text-xs font-bold transition">📊 試算表</a>
+            <button id="btn-theme" onclick="toggleDarkMode()" title="切換深色／淺色模式" class="px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs font-semibold flex items-center gap-1.5 transition">
+              <span id="theme-icon">🌙</span>
+              <span id="theme-label" class="hidden md:inline">深色</span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <main class="max-w-5xl mx-auto px-3.5 sm:px-4 pt-3.5 space-y-3.5">
+
+        <!-- ==================== TAB 1: 快速查優惠 ==================== -->
+        <section id="tab-search" class="space-y-3.5">
+          <div class="surface-card bg-white border border-slate-200 rounded-2xl p-3.5 shadow-sm space-y-3">
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+              <div class="sm:col-span-7 relative">
+                <label class="block text-xs font-semibold text-slate-500 mb-1">要去哪裡刷？（支援官方特店即時聯想搜尋）</label>
+                <div class="relative flex items-center">
+                  <span class="absolute left-3 text-slate-400 text-sm pointer-events-none">🔍</span>
+                  <input id="input-query" type="text" autocomplete="off" placeholder="輸入店名、平台或支付：麥當勞、蝦皮、momo、新光三越..." oninput="handleQueryInput(this.value)" onfocus="openSuggestionsIfReady()" class="input-field w-full pl-9 pr-8 py-2.5 rounded-xl border border-slate-300 bg-slate-50 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition" />
+                  <button id="btn-clear-query" onclick="clearQuery()" class="hidden absolute right-2.5 w-5 h-5 rounded-full bg-slate-300 text-slate-700 text-xs flex items-center justify-center hover:bg-slate-400">✕</button>
+                </div>
+                <div id="autocomplete-box" class="hidden absolute left-0 right-0 top-full mt-1 z-40 rounded-xl border border-slate-200 bg-white shadow-xl max-h-60 overflow-y-auto divide-y divide-slate-100"></div>
+              </div>
+
+              <div class="sm:col-span-5">
+                <label class="block text-xs font-semibold text-slate-500 mb-1">預計刷卡金額（自動試算封頂上限）</label>
+                <div class="relative flex items-center">
+                  <span class="absolute left-3 text-slate-400 text-sm font-bold pointer-events-none">NT$</span>
+                  <input id="input-amount" type="number" min="1" step="100" value="2000" oninput="handleAmountInput(this.value)" class="input-field w-full pl-12 pr-3 py-2.5 rounded-xl border border-slate-300 bg-slate-50 text-sm font-bold tabular-nums focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition" />
+                </div>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-0.5">
+              <span class="text-xs text-slate-400 shrink-0">金額：</span>
+              <button onclick="setAmount(500)" class="amt-chip px-2.5 py-1 rounded-lg bg-slate-100 text-xs font-semibold shrink-0">$500</button>
+              <button onclick="setAmount(2000)" class="amt-chip px-2.5 py-1 rounded-lg bg-blue-600 text-white text-xs font-bold shrink-0">$2,000</button>
+              <button onclick="setAmount(5000)" class="amt-chip px-2.5 py-1 rounded-lg bg-slate-100 text-xs font-semibold shrink-0">$5,000</button>
+              <button onclick="setAmount(10000)" class="amt-chip px-2.5 py-1 rounded-lg bg-slate-100 text-xs font-semibold shrink-0">$10,000</button>
+              <span class="text-slate-300 mx-1 shrink-0">|</span>
+              <span class="text-xs text-slate-400 shrink-0">熱搜：</span>
+              <button onclick="quickSearch('麥當勞')" class="px-2 py-1 rounded-lg bg-amber-50 text-amber-800 text-xs font-medium shrink-0">麥當勞</button>
+              <button onclick="quickSearch('蝦皮購物')" class="px-2 py-1 rounded-lg bg-orange-50 text-orange-700 text-xs font-medium shrink-0">蝦皮</button>
+              <button onclick="quickSearch('momo購物網')" class="px-2 py-1 rounded-lg bg-rose-50 text-rose-700 text-xs font-medium shrink-0">momo</button>
+              <button onclick="quickSearch('LINE Pay')" class="px-2 py-1 rounded-lg bg-emerald-50 text-emerald-700 text-xs font-medium shrink-0">LINE Pay</button>
+              <button onclick="quickSearch('新光三越')" class="px-2 py-1 rounded-lg bg-indigo-50 text-indigo-700 text-xs font-medium shrink-0">新光三越</button>
+            </div>
+          </div>
+
+          <div id="category-strip" class="flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5"></div>
+
+          <div class="surface-card bg-white border border-slate-200 rounded-2xl p-2.5 shadow-sm flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center bg-slate-100 p-1 rounded-xl w-full sm:w-auto">
+              <button id="scope-mine" onclick="setScope('mine')" class="flex-1 sm:flex-initial px-3 py-1.5 rounded-lg text-xs font-bold transition">
+                💳 只看我有的卡 (<span id="count-mine-inline">0</span>)
+              </button>
+              <button id="scope-all" onclick="setScope('all')" class="flex-1 sm:flex-initial px-3 py-1.5 rounded-lg text-xs font-bold transition">
+                🌐 全部卡庫
+              </button>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto justify-between sm:justify-end">
+              <div class="flex items-center bg-slate-100 p-1 rounded-xl">
+                <button id="tier-existing" onclick="setTierMode('existing')" class="px-2.5 py-1 rounded-lg text-xs font-bold transition">👤 依我身分／舊戶</button>
+                <button id="tier-new" onclick="setTierMode('new')" class="px-2.5 py-1 rounded-lg text-xs font-bold transition">🎁 新戶加碼排行</button>
+              </div>
+              <label class="flex items-center gap-1.5 text-xs font-semibold text-slate-600 cursor-pointer select-none px-2 py-1">
+                <input id="chk-no-hassle" type="checkbox" onchange="toggleNoHassle(this.checked)" class="rounded accent-blue-600 w-3.5 h-3.5" />
+                <span>排除搶登錄/低消</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- 未收錄店家三層備援橫幅 -->
+          <div id="unknown-store-banner" class="hidden rounded-2xl border-2 border-amber-300 bg-amber-50/90 text-slate-900 p-4 space-y-3 shadow-sm">
+            <div class="flex items-start gap-2.5">
+              <span class="text-xl shrink-0">💡</span>
+              <div class="min-w-0 flex-1">
+                <h3 class="text-sm font-extrabold text-amber-950">官方特店尚未單獨收錄「<span id="unknown-store-name" class="underline"></span>」</h3>
+                <p class="text-xs text-amber-900 mt-0.5">點選現場結帳情境，<strong>1 秒切換通用最高回饋卡</strong>：</p>
+              </div>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              <button onclick="applyFallback('restaurant')" id="fb-restaurant" class="fallback-btn p-2.5 rounded-xl bg-white border border-amber-200 text-left shadow-sm">
+                <div class="text-sm font-extrabold">🍽️ 一般餐廳</div><div class="text-xs text-slate-500 mt-0.5">認餐飲 MCC 碼通吃</div>
+              </button>
+              <button onclick="applyFallback('online')" id="fb-online" class="fallback-btn p-2.5 rounded-xl bg-white border border-amber-200 text-left shadow-sm">
+                <div class="text-sm font-extrabold">🛒 一般網購</div><div class="text-xs text-slate-500 mt-0.5">線上刷卡通用認列</div>
+              </button>
+              <button onclick="applyFallback('mobile_pay')" id="fb-mobile_pay" class="fallback-btn p-2.5 rounded-xl bg-white border border-amber-200 text-left shadow-sm">
+                <div class="text-sm font-extrabold">📱 行動支付</div><div class="text-xs text-slate-500 mt-0.5">可刷 LINE Pay/街口/AP</div>
+              </button>
+              <button onclick="applyFallback('general')" id="fb-general" class="fallback-btn p-2.5 rounded-xl bg-white border border-amber-200 text-left shadow-sm">
+                <div class="text-sm font-extrabold">💳 一般保底</div><div class="text-xs text-slate-500 mt-0.5">不限通路無腦最高</div>
+              </button>
+            </div>
+            <div class="pt-2 border-t border-amber-200 flex flex-wrap items-center justify-between gap-2">
+              <div class="text-xs text-amber-900">存回雲端試算表後，下次搜店名直接秒出，每週一排程還會主動幫你巡邏新優惠！</div>
+              <div class="flex items-center gap-1.5 w-full sm:w-auto">
+                <select id="save-store-cat" class="px-2.5 py-1.5 rounded-lg border border-amber-300 bg-white text-slate-800 text-xs font-semibold flex-1 sm:flex-initial">
+                  <option value="restaurant">歸類：🍽️ 餐廳聚餐</option>
+                  <option value="online">歸類：🛒 網購電商</option>
+                  <option value="mobile_pay">歸類：📱 行動支付</option>
+                  <option value="dept">歸類：🛍️ 百貨藥妝</option>
+                  <option value="entertainment">歸類：🎮 遊戲影音</option>
+                  <option value="mart">歸類：🏪 超商量販</option>
+                  <option value="japan">歸類：✈️ 海外旅遊</option>
+                </select>
+                <button onclick="saveCurrentUnknownStore()" class="px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold shrink-0">➕ 記住並存雲端</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="saved-store-matched" class="hidden rounded-xl bg-emerald-50 border border-emerald-200 px-3.5 py-2.5 flex items-center justify-between gap-2 text-xs text-emerald-900">
+            <div id="saved-store-matched-text" class="font-semibold"></div>
+            <button onclick="switchTab('stores')" class="text-emerald-700 underline font-bold shrink-0">管理愛店</button>
+          </div>
+
+          <div class="flex items-center justify-between px-1">
+            <div id="result-summary" class="text-xs font-bold text-slate-600"></div>
+            <div class="text-xs text-slate-400">點卡片展開完整官方特店</div>
+          </div>
+
+          <div id="results-list" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+        </section>
+
+        <!-- ==================== TAB 2: 我的信用卡 ==================== -->
+        <section id="tab-wallet" class="hidden space-y-4">
+          <div class="surface-card bg-white border border-slate-200 rounded-2xl p-4 shadow-sm space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 class="text-base font-extrabold">💳 設定我手上的信用卡（即時同步雲端）</h2>
+                <p class="text-xs text-slate-500 mt-0.5">打勾＝加入、取消＝刪除，變更會立刻存回你的 Google 試算表，任何手機瀏覽器跨裝置同步！</p>
+              </div>
+              <button onclick="toggleAddCardModal()" class="px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow-sm">➕ 手動新增自訂卡</button>
+            </div>
+
+            <div id="add-card-form" class="hidden rounded-xl border border-blue-200 bg-blue-50/60 p-3.5 space-y-3 text-slate-800">
+              <div class="flex items-center justify-between">
+                <h3 class="text-xs font-extrabold text-blue-900">➕ 新增自訂信用卡（自動存回試算表並鎖定防覆蓋）</h3>
+                <button onclick="toggleAddCardModal()" class="text-xs text-slate-500">收起 ✕</button>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                <input id="custom-bank" type="text" placeholder="發卡銀行（例：第一銀行）" class="px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs" />
+                <input id="custom-name" type="text" placeholder="卡片名稱（例：iLEO 信用卡）" class="px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs" />
+                <select id="custom-cat" class="px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs">
+                  <option value="restaurant">主力通路：🍽️ 餐廳聚餐</option>
+                  <option value="online">主力通路：🛒 網購電商</option>
+                  <option value="mobile_pay">主力通路：📱 行動支付</option>
+                  <option value="dept">主力通路：🛍️ 百貨藥妝</option>
+                  <option value="entertainment">主力通路：🎮 遊戲影音</option>
+                  <option value="general">主力通路：💳 一般消費</option>
+                  <option value="japan">主力通路：✈️ 海外旅遊</option>
+                </select>
+                <input id="custom-old-rate" type="number" step="0.1" placeholder="舊戶回饋 %（例：3）" class="px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs" />
+                <input id="custom-new-rate" type="number" step="0.1" placeholder="新戶總回饋 %（例：5）" class="px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs" />
+                <input id="custom-cap" type="number" step="100" placeholder="加碼封頂刷卡額（無上限填 0）" class="px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs" />
+              </div>
+              <div class="flex justify-end">
+                <button onclick="submitCustomCard()" class="px-4 py-2 rounded-lg bg-blue-600 text-white text-xs font-bold hover:bg-blue-700">儲存並同步雲端</button>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between gap-2 pt-1">
+              <input id="wallet-filter" type="text" oninput="renderWalletList()" placeholder="搜尋銀行或卡名（如：星展、國泰、玉山...）" class="input-field flex-1 px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs" />
+              <button onclick="clearAllMyCards()" class="px-2.5 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-500 hover:bg-slate-100 shrink-0">清空重選</button>
+            </div>
+
+            <div id="wallet-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1"></div>
+          </div>
+        </section>
+
+        <!-- ==================== TAB 3: 常用愛店 ==================== -->
+        <section id="tab-stores" class="hidden space-y-4">
+          <div class="surface-card bg-white border border-slate-200 rounded-2xl p-4 shadow-sm space-y-3">
+            <div>
+              <h2 class="text-base font-extrabold">🏪 我的常用愛店與每週巡邏清單</h2>
+              <p class="text-xs text-slate-500 mt-0.5">儲存在你的 Google 試算表「自訂常用店家」分頁，每週一 09:00 排程會自動幫你檢查有沒有新優惠！</p>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 p-3 rounded-xl bg-slate-50 border border-slate-200">
+              <input id="new-store-name" type="text" placeholder="輸入常去店名或網拍" class="input-field sm:col-span-5 px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs" />
+              <select id="new-store-cat" class="input-field sm:col-span-4 px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs">
+                <option value="restaurant">🍽️ 一般餐廳</option>
+                <option value="online">🛒 一般網購</option>
+                <option value="mobile_pay">📱 行動支付</option>
+                <option value="dept">🛍️ 百貨藥妝</option>
+                <option value="entertainment">🎮 遊戲影音</option>
+                <option value="mart">🏪 超商量販</option>
+                <option value="japan">✈️ 海外旅遊</option>
+              </select>
+              <button onclick="addStoreFromTab()" class="sm:col-span-3 px-3 py-2 rounded-lg bg-blue-600 text-white text-xs font-bold">➕ 新增愛店</button>
+            </div>
+            <div id="stores-list" class="space-y-2"></div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+
+    <!-- 手機端底部大拇指固定導覽列 -->
+    <nav id="mobile-bottom-bar" class="sm:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 safe-bottom">
+      <div class="grid grid-cols-3 h-14">
+        <button onclick="switchTab('search')" data-tab="search" class="mob-tab flex flex-col items-center justify-center gap-0.5 text-xs font-bold">
+          <span class="text-base leading-none">🔍</span><span>查優惠</span>
+        </button>
+        <button onclick="switchTab('wallet')" data-tab="wallet" class="mob-tab flex flex-col items-center justify-center gap-0.5 text-xs font-bold">
+          <span class="text-base leading-none">💳</span><span>我的卡 (<span id="badge-wallet-mobile">0</span>)</span>
+        </button>
+        <button onclick="switchTab('stores')" data-tab="stores" class="mob-tab flex flex-col items-center justify-center gap-0.5 text-xs font-bold">
+          <span class="text-base leading-none">🏪</span><span>愛店 (<span id="badge-stores-mobile">0</span>)</span>
+        </button>
+      </div>
+    </nav>
+
+    <div id="toast" class="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2 rounded-full bg-slate-900 text-white text-xs font-bold shadow-lg"></div>
+  </div>
+
+  <script>
+    // 你的 Google Apps Script 雲端資料庫 API 網址（以無 Cookie 模式安全呼叫，徹底避開多帳號 Bug）
+    const API_URL = 'https://script.google.com/macros/s/AKfycbyt-nyKzHekMCGyjxYVUX2VMrFZXbTH3voJIr4JTZEbzyr46KSRWG0zE7ChpzwH8AcScw/exec';
+    const CACHE_KEY = 'tw_cc_radar_cache_v1';
+
+    const CATEGORIES = [
+      { id: 'all',           label: '🔥 全部熱門' },
+      { id: 'restaurant',    label: '🍽️ 餐廳聚餐' },
+      { id: 'online',        label: '🛒 網購電商' },
+      { id: 'mobile_pay',    label: '📱 行動支付' },
+      { id: 'delivery',      label: '🛵 外送平台' },
+      { id: 'dept',          label: '🛍️ 百貨藥妝' },
+      { id: 'entertainment', label: '🎮 遊戲影音' },
+      { id: 'mart',          label: '🏪 超商量販' },
+      { id: 'japan',         label: '✈️ 海外旅遊' },
+      { id: 'general',       label: '💳 一般保底' }
+    ];
+    const CAT_LABELS = Object.fromEntries(CATEGORIES.map(c => [c.id, c.label]));
+
+    const state = {
+      activeTab: 'search',
+      darkMode: false,
+      query: '',
+      amount: 2000,
+      category: 'all',
+      scope: 'mine',
+      tierMode: 'existing',
+      noHassle: false,
+      fallbackCat: null,
+      expandedCardId: null,
+      cards: [],
+      myWallet: {},
+      savedStores: []
+    };
+
+    function applyCloudData(data) {
+      state.cards = data.cards || [];
+      state.myWallet = data.myWallet || {};
+      state.savedStores = data.savedStores || [];
+      document.getElementById('last-updated-text').textContent = data.lastUpdated || '最新';
+      if (data.spreadsheetUrl) document.getElementById('sheet-link').href = data.spreadsheetUrl;
+      document.getElementById('loading-overlay').classList.add('hidden');
+      renderAll();
+    }
+
+    function saveLocalCache(data) {
+      try { localStorage.setItem(CACHE_KEY, JSON.stringify(data)); } catch (e) {}
+    }
+
+    async function refreshFromCloud(manual) {
+      const badge = document.getElementById('sync-badge');
+      badge.textContent = '🔄';
+      try {
+        const res = await fetch(API_URL + '?api=1&t=' + Date.now(), {
+          method: 'GET',
+          credentials: 'omit',
+          redirect: 'follow'
+        });
+        const json = await res.json();
+        if (!json.ok) throw new Error(json.error || 'API 回傳錯誤');
+        saveLocalCache(json.data);
+        applyCloudData(json.data);
+        badge.textContent = '☁️';
+        if (manual) showToast('✅ 已與 Google 試算表同步最新資料！');
+      } catch (err) {
+        badge.textContent = '⚠️';
+        if (state.cards.length === 0) {
+          document.getElementById('loading-overlay').innerHTML =
+            '<div class="p-6 text-center space-y-2"><div class="text-2xl">⚠️</div><div class="text-sm font-bold text-rose-700">暫時無法連線至雲端試算表</div><div class="text-xs text-slate-500">' + err.message + '</div><button onclick="location.reload()" class="mt-2 px-4 py-2 rounded-xl bg-blue-600 text-white text-xs font-bold">重新整理</button></div>';
+        } else {
+          showToast('⚠️ 離線中，顯示本機快取資料');
+        }
+      }
+    }
+
+    async function postCloudAction(payload, successMsg) {
+      try {
+        const res = await fetch(API_URL, {
+          method: 'POST',
+          credentials: 'omit',
+          redirect: 'follow',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+        const json = await res.json();
+        if (!json.ok) throw new Error(json.error || '寫入失敗');
+        saveLocalCache({
+          cards: state.cards,
+          myWallet: state.myWallet,
+          savedStores: state.savedStores,
+          lastUpdated: document.getElementById('last-updated-text').textContent
+        });
+        if (successMsg) showToast(successMsg);
+        return json;
+      } catch (err) {
+        showToast('⚠️ 雲端同步失敗：' + err.message);
+        return null;
+      }
+    }
+
+    function initApp() {
+      // 1. 先讀本機快取達成 0.1 秒瞬開（餐廳地下室也能秒查）
+      try {
+        const cached = localStorage.getItem(CACHE_KEY);
+        if (cached) applyCloudData(JSON.parse(cached));
+      } catch (e) {}
+      // 2. 背景靜默向 Google 雲端試算表同步最新版本
+      refreshFromCloud(false);
+    }
+
+    function buildStoreIndex() {
+      const map = new Map();
+      const skip = new Set(['一般消費', '保底', '無腦刷', '全台餐廳', '餐飲MCC通用', '一般網購通用', '線上刷卡', '海外實體', '全通路', '行動支付', '感應支付']);
+      for (const card of state.cards) {
+        for (const r of card.rules) {
+          for (const kw of r.keywords) {
+            if (skip.has(kw)) continue;
+            if (!map.has(kw)) map.set(kw, new Set());
+            map.get(kw).add(card.id);
+          }
+        }
+      }
+      for (const s of state.savedStores) {
+        if (!map.has(s.name)) map.set(s.name, new Set(['__saved__']));
+      }
+      return Array.from(map.entries()).map(([name, set]) => ({
+        name, cardCount: set.has('__saved__') ? 0 : set.size, isSaved: set.has('__saved__')
+      })).sort((a, b) => b.cardCount - a.cardCount || a.name.localeCompare(b.name, 'zh-TW'));
+    }
+
+    function highlightText(text, q) {
+      if (!q) return text;
+      const idx = text.toLowerCase().indexOf(q.toLowerCase());
+      if (idx === -1) return text;
+      return text.slice(0, idx) + '<mark class="bg-amber-200 text-slate-900 rounded px-0.5">' + text.slice(idx, idx + q.length) + '</mark>' + text.slice(idx + q.length);
+    }
+
+    function renderAutocomplete(queryText) {
+      const box = document.getElementById('autocomplete-box');
+      const q = (queryText || '').trim().toLowerCase();
+      if (!q) { box.classList.add('hidden'); return; }
+      const matches = buildStoreIndex().filter(s => s.name.toLowerCase().includes(q)).slice(0, 10);
+      if (matches.length === 0) { box.classList.add('hidden'); return; }
+      box.className = 'absolute left-0 right-0 top-full mt-1 z-40 rounded-xl border shadow-xl max-h-60 overflow-y-auto divide-y ' +
+        (state.darkMode ? 'border-slate-700 bg-slate-900 divide-slate-800 text-slate-100' : 'border-slate-200 bg-white divide-slate-100 text-slate-900');
+      box.innerHTML = matches.map(m => `
+        <button type="button" onclick="selectSuggestion('${m.name.replace(/'/g, "\\'")}')" class="w-full px-3.5 py-2.5 text-left flex items-center justify-between gap-2 text-xs font-semibold ${state.darkMode ? 'hover:bg-slate-800' : 'hover:bg-blue-50'}">
+          <span class="truncate">🏪 ${highlightText(m.name, q)}</span>
+          <span class="shrink-0 px-2 py-0.5 rounded-full text-xs ${m.isSaved ? 'bg-emerald-100 text-emerald-800' : 'bg-blue-100 text-blue-700'}">${m.isSaved ? '我的愛店' : m.cardCount + ' 張卡'}</span>
+        </button>`).join('');
+      box.classList.remove('hidden');
+    }
+
+    function openSuggestionsIfReady() { if (state.query) renderAutocomplete(state.query); }
+    function selectSuggestion(name) { document.getElementById('autocomplete-box').classList.add('hidden'); quickSearch(name); }
+    document.addEventListener('click', e => {
+      const box = document.getElementById('autocomplete-box');
+      const inp = document.getElementById('input-query');
+      if (box && inp && !box.contains(e.target) && e.target !== inp) box.classList.add('hidden');
+    });
+
+    function toggleDarkMode() {
+      state.darkMode = !state.darkMode;
+      const wrap = document.getElementById('theme-wrapper');
+      const header = document.getElementById('app-header');
+      const mobileBar = document.getElementById('mobile-bottom-bar');
+      const icon = document.getElementById('theme-icon');
+      const label = document.getElementById('theme-label');
+      const btn = document.getElementById('btn-theme');
+      if (state.darkMode) {
+        wrap.className = 'min-h-screen bg-slate-950 text-slate-100 transition-colors';
+        header.className = 'sticky top-0 z-30 backdrop-blur-md bg-slate-900/90 border-b border-slate-800';
+        mobileBar.className = 'sm:hidden fixed bottom-0 left-0 right-0 z-40 bg-slate-900/95 backdrop-blur-md border-t border-slate-800 safe-bottom';
+        btn.className = 'px-3 py-1.5 rounded-xl border border-slate-700 bg-slate-800 text-slate-100 text-xs font-semibold flex items-center gap-1.5';
+        icon.textContent = '☀️'; label.textContent = '淺色';
+      } else {
+        wrap.className = 'min-h-screen bg-slate-50 text-slate-900 transition-colors';
+        header.className = 'sticky top-0 z-30 backdrop-blur-md bg-white/90 border-b border-slate-200';
+        mobileBar.className = 'sm:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 safe-bottom';
+        btn.className = 'px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-800 text-xs font-semibold flex items-center gap-1.5';
+        icon.textContent = '🌙'; label.textContent = '深色';
+      }
+      document.querySelectorAll('.surface-card').forEach(el => {
+        el.className = state.darkMode
+          ? el.className.replace(/bg-white/g, 'bg-slate-900').replace(/border-slate-200/g, 'border-slate-800')
+          : el.className.replace(/bg-slate-900/g, 'bg-white').replace(/border-slate-800/g, 'border-slate-200');
+      });
+      document.querySelectorAll('.input-field').forEach(el => {
+        if (state.darkMode) { el.classList.remove('bg-slate-50', 'bg-white', 'border-slate-300'); el.classList.add('bg-slate-800', 'border-slate-700', 'text-slate-100'); }
+        else { el.classList.remove('bg-slate-800', 'border-slate-700', 'text-slate-100'); el.classList.add('bg-slate-50', 'border-slate-300'); }
+      });
+      renderAll();
+    }
+
+    function switchTab(tab) {
+      state.activeTab = tab;
+      ['search', 'wallet', 'stores'].forEach(t => document.getElementById('tab-' + t).classList.toggle('hidden', t !== tab));
+      renderNavStates();
+      if (tab === 'wallet') renderWalletList();
+      if (tab === 'stores') renderStoresList();
+      if (tab === 'search') renderSearchResults();
+    }
+
+    function handleQueryInput(val) {
+      state.query = val.trim(); state.fallbackCat = null;
+      document.getElementById('btn-clear-query').classList.toggle('hidden', !state.query);
+      renderAutocomplete(state.query); renderSearchResults();
+    }
+    function clearQuery() {
+      state.query = ''; state.fallbackCat = null;
+      document.getElementById('input-query').value = '';
+      document.getElementById('btn-clear-query').classList.add('hidden');
+      document.getElementById('autocomplete-box').classList.add('hidden');
+      renderSearchResults();
+    }
+    function quickSearch(kw) {
+      state.category = 'all'; state.query = kw; state.fallbackCat = null;
+      document.getElementById('input-query').value = kw;
+      document.getElementById('btn-clear-query').classList.remove('hidden');
+      document.getElementById('autocomplete-box').classList.add('hidden');
+      renderCategories(); renderSearchResults();
+    }
+    function handleAmountInput(val) {
+      const n = parseFloat(val);
+      state.amount = (!isNaN(n) && n > 0) ? n : 0;
+      renderAmountChips(); renderSearchResults();
+    }
+    function setAmount(n) { state.amount = n; document.getElementById('input-amount').value = n; renderAmountChips(); renderSearchResults(); }
+    function setCategory(catId) { state.category = catId; state.fallbackCat = null; renderCategories(); renderSearchResults(); }
+    function setScope(sc) { state.scope = sc; renderFilterButtons(); renderSearchResults(); }
+    function setTierMode(tm) { state.tierMode = tm; renderFilterButtons(); renderSearchResults(); }
+    function toggleNoHassle(c) { state.noHassle = c; renderSearchResults(); }
+    function applyFallback(catId) { state.fallbackCat = catId; renderFallbackButtons(catId); renderSearchResults(); }
+    function showToast(msg) {
+      const t = document.getElementById('toast'); t.textContent = msg; t.classList.remove('hidden');
+      clearTimeout(window.__toastTimer); window.__toastTimer = setTimeout(() => t.classList.add('hidden'), 2400);
+    }
+
+    function calcRuleReward(rule, amount, useNewTier) {
+      const baseRate = rule.baseRate || 0;
+      const bonusRate = useNewTier ? (rule.newBonusRate ?? rule.oldBonusRate) : rule.oldBonusRate;
+      const nominalRate = +(baseRate + bonusRate).toFixed(2);
+      const capSpend = rule.bonusCapSpend || 0;
+      if (amount <= 0) return { nominalRate, effectiveRate: nominalRate, reward: 0, isCapped: false, capSpend };
+      const baseReward = amount * (baseRate / 100);
+      let bonusReward = amount * (bonusRate / 100);
+      let isCapped = false;
+      if (capSpend > 0 && bonusRate > 0 && amount > capSpend) {
+        bonusReward = capSpend * (bonusRate / 100);
+        isCapped = true;
+      }
+      const totalReward = Math.round(baseReward + bonusReward);
+      return { nominalRate, effectiveRate: +((totalReward / amount) * 100).toFixed(2), reward: totalReward, isCapped, capSpend };
+    }
+
+    function evaluateCards() {
+      const q = state.query.toLowerCase();
+      const amt = state.amount;
+      let matchedSavedStore = q ? state.savedStores.find(s => s.name.toLowerCase().includes(q) || q.includes(s.name.toLowerCase())) : null;
+      let hasDirectHit = false;
+      if (q) {
+        outer: for (const card of state.cards) {
+          for (const r of card.rules) {
+            if (card.name.toLowerCase().includes(q) || card.bank.toLowerCase().includes(q) || r.keywords.some(k => k.toLowerCase().includes(q) || q.includes(k.toLowerCase()))) {
+              hasDirectHit = true; break outer;
+            }
+          }
+        }
+      }
+      const isUnknownStore = Boolean(q && !hasDirectHit && !matchedSavedStore);
+      const activeFallbackCat = isUnknownStore ? (state.fallbackCat || 'restaurant') : null;
+      const evaluated = [];
+
+      for (const card of state.cards) {
+        const w = state.myWallet[card.id] || { owned: false, myStatus: 'existing' };
+        if (state.scope === 'mine' && !w.owned) continue;
+        const useNewTier = state.tierMode === 'new' ? true : (w.owned ? w.myStatus === 'new' : false);
+        let best = null;
+        for (const r of card.rules) {
+          if (state.noHassle && (r.needReg || r.minSpend > 0)) continue;
+          let match = false, matchedKeywords = [];
+          if (isUnknownStore) {
+            match = (r.genericMatch && r.genericMatch.includes(activeFallbackCat)) || (activeFallbackCat === 'general' && r.cats.includes('general'));
+          } else if (matchedSavedStore) {
+            match = (r.genericMatch && r.genericMatch.includes(matchedSavedStore.cat)) || r.cats.includes(matchedSavedStore.cat);
+          } else if (q) {
+            matchedKeywords = r.keywords.filter(k => k.toLowerCase().includes(q) || q.includes(k.toLowerCase()));
+            const cardHit = card.name.toLowerCase().includes(q) || card.bank.toLowerCase().includes(q);
+            match = (matchedKeywords.length > 0 || cardHit) && (state.category === 'all' || r.cats.includes(state.category));
+          } else {
+            match = state.category === 'all' ? true : r.cats.includes(state.category);
+          }
+          if (!match) continue;
+          const primaryCalc = calcRuleReward(r, amt, useNewTier);
+          const oldCalc = calcRuleReward(r, amt, false);
+          const newCalc = calcRuleReward(r, amt, true);
+          if (!best || primaryCalc.reward > best.primaryCalc.reward || (primaryCalc.reward === best.primaryCalc.reward && primaryCalc.nominalRate > best.primaryCalc.nominalRate)) {
+            best = { rule: r, primaryCalc, oldCalc, newCalc, useNewTier, matchedKeywords };
+          }
+        }
+        if (best) evaluated.push({ card, owned: w.owned, myStatus: w.myStatus, ...best });
+      }
+      evaluated.sort((a, b) => (amt > 0 && b.primaryCalc.reward !== a.primaryCalc.reward) ? b.primaryCalc.reward - a.primaryCalc.reward : b.primaryCalc.nominalRate - a.primaryCalc.nominalRate);
+      return { evaluated, isUnknownStore, activeFallbackCat, matchedSavedStore };
+    }
+
+    function renderNavStates() {
+      const ownedCount = Object.values(state.myWallet).filter(v => v.owned).length;
+      document.getElementById('badge-wallet-desktop').textContent = ownedCount;
+      document.getElementById('badge-wallet-mobile').textContent = ownedCount;
+      document.getElementById('count-mine-inline').textContent = ownedCount;
+      document.getElementById('badge-stores-desktop').textContent = state.savedStores.length;
+      document.getElementById('badge-stores-mobile').textContent = state.savedStores.length;
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        const active = btn.dataset.tab === state.activeTab;
+        btn.className = 'nav-tab px-3.5 py-1.5 rounded-lg text-xs font-bold transition ' +
+          (state.darkMode ? (active ? 'bg-blue-600 text-white' : 'text-slate-300') : (active ? 'bg-white text-blue-700 shadow-sm' : 'text-slate-600'));
+      });
+      document.querySelectorAll('.mob-tab').forEach(btn => {
+        const active = btn.dataset.tab === state.activeTab;
+        btn.className = 'mob-tab flex flex-col items-center justify-center gap-0.5 text-xs font-bold ' + (active ? 'text-blue-600' : (state.darkMode ? 'text-slate-400' : 'text-slate-500'));
+      });
+    }
+
+    function renderAmountChips() {
+      document.querySelectorAll('.amt-chip').forEach(btn => {
+        const val = parseInt(btn.textContent.replace(/[^0-9]/g, ''), 10);
+        btn.className = 'amt-chip px-2.5 py-1 rounded-lg text-xs shrink-0 ' + (val === state.amount ? 'bg-blue-600 text-white font-bold' : (state.darkMode ? 'bg-slate-800 text-slate-300' : 'bg-slate-100 text-slate-700 font-semibold'));
+      });
+    }
+
+    function renderCategories() {
+      document.getElementById('category-strip').innerHTML = CATEGORIES.map(c => {
+        const active = state.category === c.id;
+        const cls = active ? 'bg-blue-600 text-white border-blue-600 shadow-sm' : (state.darkMode ? 'bg-slate-900 text-slate-300 border-slate-800' : 'bg-white text-slate-700 border-slate-200');
+        return `<button onclick="setCategory('${c.id}')" class="px-3.5 py-2 rounded-full border text-xs font-bold shrink-0 ${cls}">${c.label}</button>`;
+      }).join('');
+    }
+
+    function renderFilterButtons() {
+      const act = 'bg-blue-600 text-white shadow-sm', idle = state.darkMode ? 'text-slate-300' : 'text-slate-600';
+      document.getElementById('scope-mine').className = `flex-1 sm:flex-initial px-3 py-1.5 rounded-lg text-xs font-bold ${state.scope === 'mine' ? act : idle}`;
+      document.getElementById('scope-all').className = `flex-1 sm:flex-initial px-3 py-1.5 rounded-lg text-xs font-bold ${state.scope === 'all' ? act : idle}`;
+      document.getElementById('tier-existing').className = `px-2.5 py-1 rounded-lg text-xs font-bold ${state.tierMode === 'existing' ? act : idle}`;
+      document.getElementById('tier-new').className = `px-2.5 py-1 rounded-lg text-xs font-bold ${state.tierMode === 'new' ? 'bg-amber-500 text-white shadow-sm' : idle}`;
+    }
+
+    function renderFallbackButtons(activeCat) {
+      ['restaurant', 'online', 'mobile_pay', 'general'].forEach(cat => {
+        const el = document.getElementById('fb-' + cat);
+        if (!el) return;
+        const isAct = activeCat === cat;
+        el.className = 'fallback-btn p-2.5 rounded-xl border text-left shadow-sm ' + (isAct ? 'bg-amber-600 text-white border-amber-700 ring-2 ring-amber-400' : 'bg-white text-slate-900 border-amber-200');
+        el.querySelectorAll('div')[1].className = 'text-xs mt-0.5 ' + (isAct ? 'text-amber-100' : 'text-slate-500');
+      });
+    }
+
+    function renderSearchResults() {
+      const { evaluated, isUnknownStore, activeFallbackCat, matchedSavedStore } = evaluateCards();
+      document.getElementById('unknown-store-banner').classList.toggle('hidden', !isUnknownStore);
+      if (isUnknownStore) { document.getElementById('unknown-store-name').textContent = state.query; renderFallbackButtons(activeFallbackCat); }
+      document.getElementById('saved-store-matched').classList.toggle('hidden', !matchedSavedStore);
+      if (matchedSavedStore) document.getElementById('saved-store-matched-text').innerHTML = `📌 已自動配對常用愛店「<strong>${matchedSavedStore.name}</strong>」→ 套用【${CAT_LABELS[matchedSavedStore.cat]}】規則`;
+
+      document.getElementById('result-summary').textContent =
+        `${state.scope === 'mine' ? '我手上的卡片' : '全部卡庫'} · ${isUnknownStore ? '備援：' + CAT_LABELS[activeFallbackCat] : (state.query ? '搜尋「' + state.query + '」' : CAT_LABELS[state.category])}（共 ${evaluated.length} 張）`;
+
+      const listEl = document.getElementById('results-list');
+      if (evaluated.length === 0) {
+        listEl.innerHTML = `<div class="col-span-full rounded-2xl border border-dashed border-slate-300 p-6 text-center space-y-3"><div class="text-sm font-bold">目前勾選的「我的信用卡」在此條件下無對應卡</div><div class="flex justify-center gap-2"><button onclick="setScope('all')" class="px-4 py-2 rounded-xl bg-blue-600 text-white text-xs font-bold">🌐 看全部卡庫</button><button onclick="switchTab('wallet')" class="px-4 py-2 rounded-xl border border-slate-300 text-xs font-bold">💳 設定我的卡</button></div></div>`;
+        return;
+      }
+
+      const secondBest = evaluated[1] || null;
+      const qLower = state.query.toLowerCase();
+
+      listEl.innerHTML = evaluated.map((item, idx) => {
+        const { card, owned, myStatus, rule, primaryCalc, oldCalc, newCalc, useNewTier, matchedKeywords } = item;
+        const isTop = idx === 0, isExpanded = state.expandedCardId === card.id;
+        const cardBg = state.darkMode
+          ? (isTop ? 'bg-slate-900 border-2 border-blue-500' : 'bg-slate-900 border border-slate-800')
+          : (isTop ? 'bg-white border-2 border-blue-600 shadow-md' : 'bg-white border border-slate-200 shadow-sm');
+
+        const capHtml = primaryCalc.isCapped
+          ? `<div class="mt-2.5 px-3 py-2 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs">⚠️ <strong>已達封頂！</strong>刷滿 <strong>$${primaryCalc.capSpend.toLocaleString()}</strong> 即達加碼上限（等效 ${primaryCalc.effectiveRate}%）。${secondBest ? `超額建議改刷【${secondBest.card.name}】！` : ''}</div>`
+          : '';
+        const hitHtml = matchedKeywords && matchedKeywords.length > 0
+          ? `<div class="mt-2"><span class="px-2 py-0.5 rounded-md bg-emerald-600 text-white text-xs font-bold">🎯 命中官方特店：${matchedKeywords.slice(0, 3).join('、')}</span></div>`
+          : '';
+
+        return `
+          <article onclick="toggleExpand('${card.id}')" class="rounded-2xl p-4 cursor-pointer ${cardBg}">
+            <div class="flex items-start justify-between gap-3">
+              <div class="min-w-0 flex-1">
+                <div class="flex flex-wrap items-center gap-1.5 mb-1">
+                  ${isTop ? '<span class="px-2 py-0.5 rounded-md bg-blue-600 text-white text-xs font-extrabold">🏆 第 1 名首選</span>' : `<span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 text-xs font-bold">#${idx + 1}</span>`}
+                  ${owned ? `<span class="px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 text-xs font-bold">✓ 我有的卡 (${myStatus === 'new' ? '新戶期' : '舊戶'})</span>` : '<span class="px-2 py-0.5 rounded-md bg-purple-100 text-purple-800 text-xs font-bold">✨ 可考慮新辦</span>'}
+                </div>
+                <div class="flex items-center gap-2">
+                  <span class="w-3 h-3 rounded-full bg-gradient-to-br ${card.color} shrink-0"></span>
+                  <h3 class="text-base font-extrabold truncate">${card.bank} · ${card.name}</h3>
+                </div>
+              </div>
+              <div class="text-right shrink-0">
+                <div class="text-xs text-slate-500">${state.amount > 0 ? `刷 $${state.amount.toLocaleString()} 實拿` : '最高回饋'}</div>
+                <div class="text-2xl font-black tabular-nums ${isTop ? 'text-blue-600' : (state.darkMode ? 'text-emerald-400' : 'text-slate-900')}">${state.amount > 0 ? '$' + primaryCalc.reward.toLocaleString() : primaryCalc.nominalRate + '%'}</div>
+                <div class="text-xs font-bold ${primaryCalc.isCapped ? 'text-amber-600' : 'text-emerald-600'}">${primaryCalc.isCapped ? `等效 ${primaryCalc.effectiveRate}%` : `回饋率 ${primaryCalc.nominalRate}%`}</div>
+              </div>
+            </div>
+            ${hitHtml}
+            <div class="mt-2.5 pt-2.5 border-t ${state.darkMode ? 'border-slate-800' : 'border-slate-100'} flex flex-wrap gap-1.5 text-xs">
+              <span class="px-2 py-0.5 rounded-md ${!useNewTier ? 'bg-slate-800 text-white font-bold' : 'bg-slate-100 text-slate-700'}">👤 舊戶 ${oldCalc.nominalRate}% ${oldCalc.capSpend > 0 ? `(上限$${oldCalc.capSpend.toLocaleString()})` : '(無上限)'}</span>
+              <span class="px-2 py-0.5 rounded-md ${useNewTier ? 'bg-amber-500 text-white font-bold' : 'bg-amber-50 text-amber-800 font-semibold'}">🎁 新戶 ${newCalc.nominalRate}%</span>
+              <span class="px-2 py-0.5 rounded-md ${card.isCash ? 'bg-emerald-50 text-emerald-700' : 'bg-indigo-50 text-indigo-700'} font-semibold">${card.isCash ? '💵 ' : '🪙 '}${card.rewardUnit}</span>
+            </div>
+            <div class="mt-2 flex flex-wrap gap-1.5 text-xs">
+              <span class="px-2 py-0.5 rounded-md ${rule.switchPlan.includes('🔄') ? 'bg-blue-50 text-blue-800 font-bold' : 'bg-slate-100 text-slate-600'}">${rule.switchPlan}</span>
+              ${rule.needReg ? '<span class="px-2 py-0.5 rounded-md bg-rose-100 text-rose-800 font-bold">⚠️ 需登錄</span>' : ''}
+              ${rule.minSpend > 0 ? `<span class="px-2 py-0.5 rounded-md bg-orange-100 text-orange-800 font-bold">⚠️ 低消 $${rule.minSpend}</span>` : ''}
+            </div>
+            <p class="mt-2 text-xs ${state.darkMode ? 'text-slate-300' : 'text-slate-600'}">${rule.channelNote}</p>
+            ${capHtml}
+            ${isExpanded ? `
+              <div class="mt-3 pt-3 border-t ${state.darkMode ? 'border-slate-800' : 'border-slate-200'} text-xs space-y-2">
+                <div><strong>🎁 新戶首刷禮：</strong>${card.newOfferSummary}</div>
+                <div class="font-bold">🏪 官方收錄特店（共 ${rule.keywords.length} 項，點店名可跨卡比價）：</div>
+                <div class="flex flex-wrap gap-1.5 max-h-44 overflow-y-auto">
+                  ${rule.keywords.map(kw => {
+                    const hit = qLower && (kw.toLowerCase().includes(qLower) || qLower.includes(kw.toLowerCase()));
+                    return `<button type="button" onclick="event.stopPropagation(); quickSearch('${kw.replace(/'/g, "\\'")}')" class="px-2 py-0.5 rounded-md text-xs ${hit ? 'bg-amber-300 text-slate-950 font-extrabold' : 'bg-slate-100 text-slate-700 hover:bg-blue-100'}">${kw}</button>`;
+                  }).join('')}
+                </div>
+                <div class="pt-1 flex justify-end">
+                  <button onclick="event.stopPropagation(); setCardOwned('${card.id}', ${!owned})" class="px-3 py-1 rounded-lg ${owned ? 'bg-slate-200 text-slate-800' : 'bg-blue-600 text-white'} font-bold">${owned ? '移出我的卡夾' : '➕ 加入我有的卡'}</button>
+                </div>
+              </div>` : ''}
+          </article>`;
+      }).join('');
+    }
+
+    function toggleExpand(id) { state.expandedCardId = state.expandedCardId === id ? null : id; renderSearchResults(); }
+
+    function renderWalletList() {
+      const kw = (document.getElementById('wallet-filter')?.value || '').trim().toLowerCase();
+      document.getElementById('wallet-grid').innerHTML = state.cards
+        .filter(c => !kw || c.name.toLowerCase().includes(kw) || c.bank.toLowerCase().includes(kw))
+        .map(c => {
+          const w = state.myWallet[c.id] || { owned: false, myStatus: 'existing' };
+          return `
+            <div class="rounded-xl p-3 flex items-center justify-between gap-2 ${w.owned ? 'border-2 border-blue-600 bg-blue-50/40' : 'border border-slate-200 bg-white'}">
+              <label class="flex items-center gap-2.5 cursor-pointer min-w-0 flex-1">
+                <input type="checkbox" ${w.owned ? 'checked' : ''} onchange="setCardOwned('${c.id}', this.checked)" class="w-4 h-4 rounded accent-blue-600 shrink-0" />
+                <span class="w-2.5 h-8 rounded-full bg-gradient-to-b ${c.color} shrink-0"></span>
+                <div class="min-w-0"><div class="text-xs text-slate-400 font-semibold">${c.bank}</div><div class="text-sm font-extrabold text-slate-900 truncate">${c.name}</div></div>
+              </label>
+              ${w.owned ? `<select onchange="setCardMyStatus('${c.id}', this.value)" class="px-2 py-1 rounded-lg border border-blue-300 bg-white text-slate-800 text-xs font-bold"><option value="existing" ${w.myStatus === 'existing' ? 'selected' : ''}>👤 舊戶</option><option value="new" ${w.myStatus === 'new' ? 'selected' : ''}>🎁 新戶期</option></select>` : '<span class="text-xs text-slate-400">未持有</span>'}
+            </div>`;
+        }).join('');
+    }
+
+    function setCardOwned(cardId, owned) {
+      const cur = state.myWallet[cardId] || { owned: false, myStatus: 'existing' };
+      const card = state.cards.find(c => c.id === cardId);
+      state.myWallet[cardId] = { ...cur, owned };
+      renderNavStates();
+      if (state.activeTab === 'wallet') renderWalletList(); else renderSearchResults();
+      postCloudAction({
+        action: 'saveWalletCard',
+        cardId,
+        cardLabel: card ? card.bank + ' ' + card.name : cardId,
+        owned,
+        myStatus: state.myWallet[cardId].myStatus
+      }, '☁️ 已同步至 Google 雲端試算表');
+    }
+
+    function setCardMyStatus(cardId, myStatus) {
+      const card = state.cards.find(c => c.id === cardId);
+      state.myWallet[cardId] = { owned: true, myStatus };
+      postCloudAction({
+        action: 'saveWalletCard',
+        cardId,
+        cardLabel: card ? card.bank + ' ' + card.name : cardId,
+        owned: true,
+        myStatus
+      }, '☁️ 身分已同步至雲端');
+    }
+
+    function clearAllMyCards() {
+      state.cards.forEach(c => { state.myWallet[c.id] = { owned: false, myStatus: 'existing' }; });
+      renderNavStates(); renderWalletList();
+      postCloudAction({ action: 'clearAllWalletCards' }, '☁️ 已清空並同步雲端');
+    }
+
+    function toggleAddCardModal() { document.getElementById('add-card-form').classList.toggle('hidden'); }
+
+    async function submitCustomCard() {
+      const payload = {
+        bank: document.getElementById('custom-bank').value.trim(),
+        name: document.getElementById('custom-name').value.trim(),
+        cat: document.getElementById('custom-cat').value,
+        oldRate: parseFloat(document.getElementById('custom-old-rate').value) || 2.0,
+        newRate: parseFloat(document.getElementById('custom-new-rate').value) || 2.0,
+        cap: parseFloat(document.getElementById('custom-cap').value) || 0
+      };
+      if (!payload.bank || !payload.name) { showToast('請輸入銀行與卡名'); return; }
+      showToast('☁️ 正在寫入 Google 試算表...');
+      const ok = await postCloudAction({ action: 'addCustomCard', payload }, '✅ 已新增自訂卡並鎖定防覆蓋！');
+      if (ok) {
+        document.getElementById('add-card-form').classList.add('hidden');
+        refreshFromCloud(false);
+      }
+    }
+
+    function saveCurrentUnknownStore() {
+      const name = state.query.trim(), cat = document.getElementById('save-store-cat').value;
+      if (!name) return;
+      state.savedStores.unshift({ name, cat, addedAt: '今日' });
+      renderNavStates(); renderSearchResults();
+      postCloudAction({ action: 'addSavedStore', name, cat }, '☁️ 已存進雲端愛店並納入每週巡邏');
+    }
+
+    function addStoreFromTab() {
+      const inp = document.getElementById('new-store-name'), name = inp.value.trim(), cat = document.getElementById('new-store-cat').value;
+      if (!name) return;
+      state.savedStores.unshift({ name, cat, addedAt: '今日' }); inp.value = '';
+      renderNavStates(); renderStoresList();
+      postCloudAction({ action: 'addSavedStore', name, cat }, '☁️ 已同步新增愛店');
+    }
+
+    function removeSavedStore(idx) {
+      const target = state.savedStores[idx];
+      state.savedStores.splice(idx, 1);
+      renderNavStates(); renderStoresList();
+      if (target) postCloudAction({ action: 'removeSavedStore', name: target.name }, '☁️ 已自雲端移除');
+    }
+
+    function renderStoresList() {
+      const el = document.getElementById('stores-list');
+      if (!state.savedStores.length) { el.innerHTML = '<div class="text-xs text-slate-400 py-4 text-center">尚無自訂愛店</div>'; return; }
+      el.innerHTML = state.savedStores.map((s, i) => `
+        <div class="rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 flex items-center justify-between gap-2 text-slate-900">
+          <div><div class="flex items-center gap-2"><span class="text-sm font-extrabold">${s.name}</span><span class="px-2 py-0.5 rounded-md bg-blue-50 text-blue-700 text-xs font-bold">${CAT_LABELS[s.cat] || s.cat}</span></div><div class="text-xs text-slate-400 mt-0.5">新增於 ${s.addedAt} · 🔄 每週一 09:00 自動巡邏新優惠</div></div>
+          <div class="flex items-center gap-2"><button onclick="switchTab('search'); quickSearch('${s.name.replace(/'/g, "\\'")}')" class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 text-xs font-bold">試算</button><button onclick="removeSavedStore(${i})" class="px-2 py-1 text-slate-400 hover:text-rose-600 text-xs font-bold">刪除</button></div>
+        </div>`).join('');
+    }
+
+    function renderAll() {
+      renderNavStates(); renderCategories(); renderFilterButtons(); renderAmountChips(); renderSearchResults();
+    }
+
+    initApp();
+  </script>
+</body>
+</html>
