@@ -30,7 +30,6 @@
           <p class="text-xs text-slate-500">共用最新官方優惠庫，各自擁有完全獨立的專屬卡夾</p>
         </div>
 
-        <!-- 登入 / 註冊切換膠囊 -->
         <div class="grid grid-cols-2 bg-slate-100 p-1 rounded-xl text-xs font-extrabold" id="auth-mode-bar">
           <button type="button" id="tab-btn-login" onclick="switchAuthMode('login')" class="py-2 rounded-lg bg-white text-blue-700 shadow-sm transition">🔓 登入卡夾</button>
           <button type="button" id="tab-btn-signup" onclick="switchAuthMode('signup')" class="py-2 rounded-lg text-slate-600 hover:text-slate-900 transition">✨ 邀請碼註冊</button>
@@ -48,7 +47,7 @@
           </div>
           <div id="login-error" class="hidden text-xs font-bold text-rose-600 text-center"></div>
           <button id="btn-unlock" type="submit" class="w-full py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-extrabold shadow-sm transition">
-            🔓 進入我的卡夾（本裝置自動記住）
+            🔓 進入我的卡夾（Token 安全記住）
           </button>
         </form>
 
@@ -97,17 +96,17 @@
     </div>
 
     <div class="pb-24 sm:pb-12">
-      <!-- App Header -->
+      <!-- App Header（P2-3 手機版簡潔不截字） -->
       <header id="app-header" class="sticky top-0 z-30 backdrop-blur-md bg-white/90 border-b border-slate-200 transition-colors">
-        <div class="max-w-5xl mx-auto px-3.5 sm:px-4 py-3 flex items-center justify-between gap-2">
+        <div class="max-w-5xl mx-auto px-3 sm:px-4 py-2.5 flex items-center justify-between gap-2">
           <div class="flex items-center gap-2 min-w-0">
-            <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white flex items-center justify-center font-bold text-lg shadow-sm shrink-0">⚡</div>
+            <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white flex items-center justify-center font-bold text-base sm:text-lg shadow-sm shrink-0">⚡</div>
             <div class="min-w-0">
               <div class="flex items-center gap-1.5">
-                <h1 class="text-base sm:text-lg font-extrabold tracking-tight truncate">刷哪張最划算</h1>
-                <button id="user-pill" onclick="openChangePassModal()" title="點此可修改我的密碼" class="hidden px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800 hover:bg-indigo-200 text-xs font-extrabold shrink-0 transition"></button>
+                <h1 class="text-sm sm:text-lg font-extrabold tracking-tight whitespace-nowrap"><span class="sm:hidden">刷哪張</span><span class="hidden sm:inline">刷哪張最划算</span></h1>
+                <button id="user-pill" onclick="openChangePassModal()" title="點此可修改我的密碼" class="hidden px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800 hover:bg-indigo-200 text-xs font-extrabold shrink-0 max-w-[110px] truncate transition"></button>
               </div>
-              <p id="header-sub" class="text-xs text-slate-500 truncate"><span id="sync-badge">☁️</span> 更新：<span id="last-updated-text">同步中...</span></p>
+              <p id="header-sub" class="text-[11px] text-slate-500 truncate"><span id="sync-badge">☁️</span> <span id="last-updated-text">同步中...</span> · 適用至 <span id="valid-until-text">2026/12/31</span></p>
             </div>
           </div>
 
@@ -128,28 +127,38 @@
             </button>
           </nav>
 
-          <div class="flex items-center gap-1.5 shrink-0">
-            <button onclick="refreshFromCloud(true)" title="重新同步雲端最新資料" class="px-2.5 py-1.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs font-semibold transition">🔄</button>
-            <button onclick="lockApp()" title="登出並切換帳號" class="px-2.5 py-1.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-rose-50 hover:border-rose-200 text-slate-700 text-xs font-semibold transition">🔒</button>
+          <!-- 操作按鈕（桌面展開、手機收納「⋯」選單） -->
+          <div class="flex items-center gap-1.5 shrink-0 relative">
+            <button onclick="refreshFromCloud(true)" title="重新同步雲端最新資料" class="hidden sm:inline-flex px-2.5 py-1.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs font-semibold transition">🔄</button>
+            <button onclick="lockApp()" title="登出並切換帳號" class="hidden sm:inline-flex px-2.5 py-1.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-rose-50 hover:border-rose-200 text-slate-700 text-xs font-semibold transition">🔒</button>
             <a id="sheet-link" href="#" target="_blank" title="開啟 Google 雲端試算表（僅管理員可見）" class="hidden px-2.5 py-1.5 rounded-xl border border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 text-xs font-bold transition">📊 試算表</a>
-            <button id="btn-theme" onclick="toggleDarkMode()" title="切換深色／淺色模式" class="px-2.5 py-1.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-800 text-xs font-semibold flex items-center gap-1 transition">
+            <button id="btn-theme" onclick="toggleDarkMode()" title="切換深色／淺色模式" class="px-2 py-1.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-800 text-xs font-semibold flex items-center gap-1 transition">
               <span id="theme-icon">🌙</span>
             </button>
+            <button id="btn-mobile-more" onclick="toggleMobileMoreMenu(event)" title="更多功能" class="sm:hidden px-2 py-1.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 text-xs font-extrabold">⋯</button>
+            <div id="mobile-more-menu" class="hidden sm:hidden absolute right-0 top-full mt-1.5 w-36 rounded-xl border border-slate-200 bg-white shadow-xl py-1 z-50 text-xs font-bold text-slate-800">
+              <button onclick="closeMobileMoreMenu(); refreshFromCloud(true)" class="w-full px-3 py-2 text-left hover:bg-slate-100">🔄 同步雲端</button>
+              <button onclick="closeMobileMoreMenu(); openChangePassModal()" class="w-full px-3 py-2 text-left hover:bg-slate-100">🔑 修改密碼</button>
+              <button onclick="closeMobileMoreMenu(); lockApp()" class="w-full px-3 py-2 text-left text-rose-600 hover:bg-rose-50">🔒 登出帳號</button>
+            </div>
           </div>
         </div>
       </header>
 
-      <main class="max-w-5xl mx-auto px-3.5 sm:px-4 pt-3.5 space-y-3.5">
+      <main class="max-w-5xl mx-auto px-3 sm:px-4 pt-3 space-y-3">
+
+        <!-- ⏰ P0-12 權益到期提醒橫幅（距到期 <= 14 天或已過期顯示） -->
+        <div id="expiry-alert-banner" class="hidden rounded-xl border border-amber-300 bg-amber-50 text-amber-950 px-3 py-2 text-xs font-semibold"></div>
 
         <!-- ==================== TAB 1: 快速查優惠 ==================== -->
-        <section id="tab-search" class="space-y-3.5">
-          <div class="surface-card bg-white border border-slate-200 rounded-2xl p-3.5 shadow-sm space-y-3">
+        <section id="tab-search" class="space-y-3">
+          <div class="surface-card bg-white border border-slate-200 rounded-2xl p-3 shadow-sm space-y-2.5">
             <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
               <div class="sm:col-span-7 relative">
-                <label class="block text-xs font-semibold text-slate-500 mb-1">要去哪裡刷？（支援俗稱模糊搜：小七、711、熊貓、linepay、大衛...）</label>
+                <label class="block text-xs font-semibold text-slate-500 mb-1">要去哪裡刷？（支援俗稱與英文：小七、熊貓、starbucks、Costco...）</label>
                 <div class="relative flex items-center">
                   <span class="absolute left-3 text-slate-400 text-sm pointer-events-none">🔍</span>
-                  <input id="input-query" type="text" autocomplete="off" placeholder="輸入店名、平台或俗稱：小七、熊貓、蝦皮、星巴克..." oninput="handleQueryInput(this.value)" onfocus="openSuggestionsIfReady()" class="input-field w-full pl-9 pr-8 py-2.5 rounded-xl border border-slate-300 bg-slate-50 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition" />
+                  <input id="input-query" type="text" autocomplete="off" placeholder="輸入店名、國家或支付：星巴克、7-11、蝦皮、日本..." oninput="handleQueryInput(this.value)" onfocus="openSuggestionsIfReady()" class="input-field w-full pl-9 pr-8 py-2 rounded-xl border border-slate-300 bg-slate-50 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition" />
                   <button id="btn-clear-query" onclick="clearQuery()" class="hidden absolute right-2.5 w-5 h-5 rounded-full bg-slate-300 text-slate-700 text-xs flex items-center justify-center hover:bg-slate-400">✕</button>
                 </div>
                 <div id="autocomplete-box" class="hidden absolute left-0 right-0 top-full mt-1 z-40 rounded-xl border border-slate-200 bg-white shadow-xl max-h-60 overflow-y-auto divide-y divide-slate-100"></div>
@@ -159,38 +168,40 @@
                 <label class="block text-xs font-semibold text-slate-500 mb-1">預計刷卡金額（自動扣除本月已刷額度）</label>
                 <div class="relative flex items-center">
                   <span class="absolute left-3 text-slate-400 text-sm font-bold pointer-events-none">NT$</span>
-                  <input id="input-amount" type="number" min="1" step="100" value="2000" oninput="handleAmountInput(this.value)" class="input-field w-full pl-12 pr-3 py-2.5 rounded-xl border border-slate-300 bg-slate-50 text-sm font-bold tabular-nums focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition" />
+                  <input id="input-amount" type="number" min="1" step="100" value="2000" oninput="handleAmountInput(this.value)" class="input-field w-full pl-12 pr-3 py-2 rounded-xl border border-slate-300 bg-slate-50 text-sm font-bold tabular-nums focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition" />
                 </div>
+                <div id="amount-error-msg" class="hidden text-xs font-bold text-rose-600 mt-1">請輸入大於 0 的金額（目前暫依回饋率排序）</div>
               </div>
             </div>
 
-            <!-- 快捷金額與熱搜 -->
-            <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-0.5">
-              <span class="text-xs text-slate-400 shrink-0">金額：</span>
-              <button onclick="setAmount(500)" class="amt-chip px-2.5 py-1 rounded-lg bg-slate-100 text-xs font-semibold shrink-0">$500</button>
-              <button onclick="setAmount(2000)" class="amt-chip px-2.5 py-1 rounded-lg bg-blue-600 text-white text-xs font-bold shrink-0">$2,000</button>
-              <button onclick="setAmount(5000)" class="amt-chip px-2.5 py-1 rounded-lg bg-slate-100 text-xs font-semibold shrink-0">$5,000</button>
-              <button onclick="setAmount(10000)" class="amt-chip px-2.5 py-1 rounded-lg bg-slate-100 text-xs font-semibold shrink-0">$10,000</button>
-              <span class="text-slate-300 mx-1 shrink-0">|</span>
-              <span class="text-xs text-slate-400 shrink-0">熱搜：</span>
-              <button onclick="quickSearch('麥當勞')" class="px-2 py-1 rounded-lg bg-amber-50 text-amber-800 text-xs font-medium shrink-0">麥當勞</button>
-              <button onclick="quickSearch('7-11')" class="px-2 py-1 rounded-lg bg-emerald-50 text-emerald-800 text-xs font-medium shrink-0">7-11</button>
-              <button onclick="quickSearch('蝦皮購物')" class="px-2 py-1 rounded-lg bg-orange-50 text-orange-700 text-xs font-medium shrink-0">蝦皮</button>
-              <button onclick="quickSearch('momo購物網')" class="px-2 py-1 rounded-lg bg-rose-50 text-rose-700 text-xs font-medium shrink-0">momo</button>
-              <button onclick="quickSearch('LINE Pay')" class="px-2 py-1 rounded-lg bg-green-50 text-green-700 text-xs font-medium shrink-0">LINE Pay</button>
-              <button onclick="quickSearch('日本')" class="px-2 py-1 rounded-lg bg-sky-50 text-sky-700 text-xs font-medium shrink-0">日本</button>
+            <!-- P2-4 快捷金額與熱搜：改為 flex-wrap 免橫向隱藏 -->
+            <div class="flex flex-wrap items-center gap-1.5 pt-0.5">
+              <span class="text-xs text-slate-400">金額：</span>
+              <button onclick="setAmount(500)" class="amt-chip px-2 py-1 rounded-lg bg-slate-100 text-xs font-semibold">$500</button>
+              <button onclick="setAmount(2000)" class="amt-chip px-2 py-1 rounded-lg bg-blue-600 text-white text-xs font-bold">$2,000</button>
+              <button onclick="setAmount(5000)" class="amt-chip px-2 py-1 rounded-lg bg-slate-100 text-xs font-semibold">$5,000</button>
+              <button onclick="setAmount(10000)" class="amt-chip px-2 py-1 rounded-lg bg-slate-100 text-xs font-semibold">$10,000</button>
+              <span class="text-slate-300 mx-0.5">|</span>
+              <span class="text-xs text-slate-400">熱搜：</span>
+              <button onclick="quickSearch('麥當勞')" class="px-2 py-1 rounded-lg bg-amber-50 text-amber-800 text-xs font-medium">麥當勞</button>
+              <button onclick="quickSearch('7-11')" class="px-2 py-1 rounded-lg bg-emerald-50 text-emerald-800 text-xs font-medium">7-11</button>
+              <button onclick="quickSearch('蝦皮購物')" class="px-2 py-1 rounded-lg bg-orange-50 text-orange-700 text-xs font-medium">蝦皮</button>
+              <button onclick="quickSearch('momo購物網')" class="px-2 py-1 rounded-lg bg-rose-50 text-rose-700 text-xs font-medium">momo</button>
+              <button onclick="quickSearch('LINE Pay')" class="px-2 py-1 rounded-lg bg-green-50 text-green-700 text-xs font-medium">LINE Pay</button>
+              <button onclick="quickSearch('日本')" class="px-2 py-1 rounded-lg bg-sky-50 text-sky-700 text-xs font-medium">日本</button>
             </div>
 
-            <!-- 💸 大額分期 0 利率歸零防呆警示（滿 $3,000 自動浮現） -->
-            <div id="installment-warning" class="hidden rounded-xl bg-rose-50 border border-rose-200 px-3 py-2 text-xs text-rose-900 font-semibold">
-              💸 <strong>分期防踩雷：</strong>台灣絕大多數銀行只要結帳勾選「<strong>特店分期付款（含 0 利率）</strong>」，整筆刷卡回饋將<strong>直接歸零（0%）</strong>！想拿回饋請選一次付清。
-            </div>
+            <!-- 💸 大額分期 0 利率歸零防呆警示（滿 $3,000 自動浮現，可摺疊） -->
+            <details id="installment-warning" class="hidden rounded-xl bg-rose-50 border border-rose-200 px-3 py-1.5 text-xs text-rose-900">
+              <summary class="font-bold cursor-pointer select-none">💸 分期防踩雷：特店分期（含 0 利率）多數銀行回饋直接歸零（點看詳情）</summary>
+              <p class="mt-1 leading-relaxed">台灣絕大多數銀行只要結帳勾選「特店分期付款（含 0 利率）」，整筆刷卡回饋將直接歸零（0%）！想拿高回饋請選一次付清。</p>
+            </details>
           </div>
 
-          <div id="category-strip" class="flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5"></div>
+          <div id="category-strip" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5"></div>
 
           <!-- 核心篩選列 ＋ 海外 1.5% 手續費開關 -->
-          <div class="surface-card bg-white border border-slate-200 rounded-2xl p-2.5 shadow-sm flex flex-wrap items-center justify-between gap-2">
+          <div class="surface-card bg-white border border-slate-200 rounded-2xl p-2 shadow-sm flex flex-wrap items-center justify-between gap-2">
             <div class="flex items-center bg-slate-100 p-1 rounded-xl w-full sm:w-auto" id="scope-bar">
               <button id="scope-mine" onclick="setScope('mine')" class="flex-1 sm:flex-initial px-3 py-1.5 rounded-lg text-xs font-bold transition">
                 💳 只看我有的卡 (<span id="count-mine-inline">0</span>)
@@ -205,59 +216,74 @@
                 <button id="tier-existing" onclick="setTierMode('existing')" class="px-2.5 py-1 rounded-lg text-xs font-bold transition">👤 依我身分／舊戶</button>
                 <button id="tier-new" onclick="setTierMode('new')" class="px-2.5 py-1 rounded-lg text-xs font-bold transition">🎁 新戶加碼</button>
               </div>
-              <label class="flex items-center gap-1 text-xs font-semibold text-slate-500 cursor-pointer select-none px-1.5 py-1">
+              <label class="flex items-center gap-1 text-xs font-semibold text-slate-500 cursor-pointer select-none px-1 py-1">
                 <input id="chk-no-hassle" type="checkbox" onchange="toggleNoHassle(this.checked)" class="rounded accent-blue-600 w-3.5 h-3.5" />
                 <span>排除登錄/低消</span>
               </label>
               <label id="fx-fee-toggle-wrap" class="hidden flex items-center gap-1 text-xs font-extrabold text-sky-700 bg-sky-50 border border-sky-200 rounded-lg px-2 py-1 cursor-pointer select-none">
                 <input id="chk-fx-fee" type="checkbox" onchange="toggleFxFee(this.checked)" class="rounded accent-sky-600 w-3.5 h-3.5" />
-                <span>✈️ 扣1.5%海外手續費看實賺</span>
+                <span>✈️ 扣1.5%手續費看實賺</span>
               </label>
             </div>
           </div>
 
-          <!-- 🚨 非一般消費（水電／稅金／保費／醫療）防踩雷橫幅 -->
-          <div id="non-general-banner" class="hidden rounded-2xl border-2 border-rose-300 bg-rose-50 text-rose-950 p-3.5 space-y-1.5 shadow-sm">
-            <div class="text-sm font-extrabold">🚨 非一般消費防踩雷提醒！</div>
-            <p class="text-xs leading-relaxed">
-              你搜尋的「<strong id="non-general-kw"></strong>」在各大銀行條款中通常屬於<strong>【非一般消費排除項目】</strong>（水電瓦斯、稅金罰單、學費、醫療院所、保費、儲值金），直接拿一般無腦現金回饋卡刷通常為 <strong>0% 無回饋</strong>！
-              <br/>💡 <strong>省錢繞道建議：</strong>小額水電稅單可查「7-11／全家綁定指定行動支付（如台新街口／全支付／icash Pay 當月活動）」代收，保費則建議確認保費專用回饋卡。
-            </p>
+          <!-- 🛑 P0-2 限定收單橫幅（如好市多僅收富邦 Costco 聯名卡） -->
+          <div id="exclusive-banner" class="hidden rounded-2xl border-2 border-indigo-300 bg-indigo-50 text-indigo-950 p-3.5 space-y-1 shadow-sm">
+            <div class="text-sm font-extrabold" id="exclusive-title"></div>
+            <p class="text-xs leading-relaxed" id="exclusive-note"></p>
           </div>
 
-          <!-- 🚨 超商／全聯排除一般 LINE Pay 防踩雷提示 -->
-          <div id="cvs-guard-banner" class="hidden rounded-xl bg-amber-50 border border-amber-300 px-3.5 py-2.5 text-xs text-amber-950 font-semibold">
-            🛡️ <strong>超商／全聯防踩雷已啟動：</strong>一般 LINE Pay 神卡（如大衛卡、Unicard、UBear）在超商與全聯刷皆被銀行<strong>排除 0%</strong>，系統已自動幫你過濾，以下僅列出<strong>真正有超商／量販回饋</strong>的卡片！
+          <!-- 🚨 P0-1 / P0-3 / P1-1 非一般消費防踩雷橫幅（可摺疊省空間） -->
+          <details id="non-general-banner" open class="hidden rounded-2xl border-2 border-rose-300 bg-rose-50 text-rose-950 px-3.5 py-2.5 shadow-sm">
+            <summary class="text-xs sm:text-sm font-extrabold cursor-pointer select-none">🚨 非一般消費防踩雷：「<span id="non-general-kw"></span>」多數信用卡 0% 無回饋（點看繞道建議）</summary>
+            <div id="non-general-advice" class="mt-2 text-xs leading-relaxed space-y-1"></div>
+          </details>
+
+          <!-- 🚨 P0-8 / P1-9 / P2-5 超商／全聯防踩雷橫幅（預設一行摘要可展開） -->
+          <details id="cvs-guard-banner" class="hidden rounded-xl bg-amber-50 border border-amber-300 px-3 py-2 text-xs text-amber-950">
+            <summary class="font-bold cursor-pointer select-none">🛡️ 超商／全聯防踩雷：已過濾僅剩基本回饋的卡（點看詳情）</summary>
+            <p class="mt-1 leading-relaxed">一般 LINE Pay 神卡（如大衛卡、Unicard、UBear）在超商與全聯多屬<strong>無加碼，僅剩基本回饋（約 0.3%～1%）或排除</strong>，系統已自動過濾，以下僅列明確含超商／量販回饋的卡片！</p>
+          </details>
+
+          <!-- 🇪🇺 P0-9 歐盟 EEA / 英國實體排除防踩雷橫幅 -->
+          <details id="eea-guard-banner" class="hidden rounded-xl bg-sky-50 border border-sky-300 px-3 py-2 text-xs text-sky-950">
+            <summary class="font-bold cursor-pointer select-none">🇪🇺 歐盟(EEA)／英國實體防踩雷：已自動排除不回饋卡（點看詳情）</summary>
+            <p class="mt-1 leading-relaxed">台灣多家銀行（如永豐 DAWAY、滙豐 Live+、台新 Richart、聯邦吉鶴等）條款排除<strong>歐盟 27 國＋冰島／挪威／列支敦斯登／英國之當地實體刷卡回饋（0%）</strong>；國泰 CUBE、星展 eco／傳說對決、永豐 DAWHO 等仍可享海外回饋（瑞士通常不受限）。</p>
+          </details>
+
+          <!-- 🍔 NCCC 小額支付提醒（麥當勞／肯德基／手搖飲） -->
+          <div id="nccc-guard-banner" class="hidden rounded-xl bg-orange-50 border border-orange-200 px-3 py-1.5 text-xs text-orange-950 font-semibold">
+            🍔 <strong>小額支付提醒：</strong>速食／手搖飲若走「聯合信用卡中心(NCCC)小額支付平台」，部分銀行會排除一般消費回饋，建議優先用卡庫中明確列為特店的卡片或搭配指定行動支付。
           </div>
 
           <!-- 💡 大額封頂：雙卡拆單多賺神技橫幅 -->
-          <div id="split-strategy-banner" class="hidden rounded-xl bg-emerald-50 border border-emerald-300 px-3.5 py-2.5 text-xs text-emerald-950"></div>
+          <div id="split-strategy-banner" class="hidden rounded-xl bg-emerald-50 border border-emerald-300 px-3 py-2 text-xs text-emerald-950"></div>
 
           <!-- 未收錄店家三層備援橫幅 -->
-          <div id="unknown-store-banner" class="hidden rounded-2xl border-2 border-amber-300 bg-amber-50/95 text-slate-900 p-4 space-y-3 shadow-sm">
-            <div class="flex items-start gap-2.5">
-              <span class="text-xl shrink-0">💡</span>
+          <div id="unknown-store-banner" class="hidden rounded-2xl border-2 border-amber-300 bg-amber-50/95 text-slate-900 p-3.5 space-y-2.5 shadow-sm">
+            <div class="flex items-start gap-2">
+              <span class="text-lg shrink-0">💡</span>
               <div class="min-w-0 flex-1">
                 <h3 class="text-sm font-extrabold text-amber-950">官方特店尚未單獨收錄「<span id="unknown-store-name" class="underline"></span>」</h3>
-                <p class="text-xs text-amber-900 mt-0.5">點選現場結帳情境，<strong>1 秒切換通用最高回饋卡</strong>：</p>
+                <p class="text-xs text-amber-900 mt-0.5">點選現場結帳情境，1 秒切換通用最高回饋卡：</p>
               </div>
             </div>
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-              <button onclick="applyFallback('restaurant')" id="fb-restaurant" class="fallback-btn p-2.5 rounded-xl bg-white border border-amber-200 text-left shadow-sm">
-                <div class="text-sm font-extrabold">🍽️ 一般餐廳</div><div class="text-xs text-slate-500 mt-0.5">認餐飲 MCC 碼通吃</div>
+              <button onclick="applyFallback('restaurant')" id="fb-restaurant" class="fallback-btn p-2 rounded-xl bg-white border border-amber-200 text-left shadow-sm">
+                <div class="text-xs font-extrabold">🍽️ 一般餐廳</div><div class="text-[11px] text-slate-500 mt-0.5">認餐飲 MCC 碼</div>
               </button>
-              <button onclick="applyFallback('online')" id="fb-online" class="fallback-btn p-2.5 rounded-xl bg-white border border-amber-200 text-left shadow-sm">
-                <div class="text-sm font-extrabold">🛒 一般網購</div><div class="text-xs text-slate-500 mt-0.5">線上刷卡通用認列</div>
+              <button onclick="applyFallback('online')" id="fb-online" class="fallback-btn p-2 rounded-xl bg-white border border-amber-200 text-left shadow-sm">
+                <div class="text-xs font-extrabold">🛒 一般網購</div><div class="text-[11px] text-slate-500 mt-0.5">線上刷卡通用</div>
               </button>
-              <button onclick="applyFallback('mobile_pay')" id="fb-mobile_pay" class="fallback-btn p-2.5 rounded-xl bg-white border border-amber-200 text-left shadow-sm">
-                <div class="text-sm font-extrabold">📱 行動支付</div><div class="text-xs text-slate-500 mt-0.5">可刷 LINE Pay/街口/AP</div>
+              <button onclick="applyFallback('mobile_pay')" id="fb-mobile_pay" class="fallback-btn p-2 rounded-xl bg-white border border-amber-200 text-left shadow-sm">
+                <div class="text-xs font-extrabold">📱 行動支付</div><div class="text-[11px] text-slate-500 mt-0.5">LINE Pay/街口/AP</div>
               </button>
-              <button onclick="applyFallback('general')" id="fb-general" class="fallback-btn p-2.5 rounded-xl bg-white border border-amber-200 text-left shadow-sm">
-                <div class="text-sm font-extrabold">💳 一般保底</div><div class="text-xs text-slate-500 mt-0.5">不限通路無腦最高</div>
+              <button onclick="applyFallback('general')" id="fb-general" class="fallback-btn p-2 rounded-xl bg-white border border-amber-200 text-left shadow-sm">
+                <div class="text-xs font-extrabold">💳 一般保底</div><div class="text-[11px] text-slate-500 mt-0.5">不限通路最高</div>
               </button>
             </div>
             <div class="pt-2 border-t border-amber-200 flex flex-wrap items-center justify-between gap-2">
-              <div class="text-xs text-amber-900">存進你的專屬愛店後下次搜店名秒出，每週一排程還會主動幫你巡邏新優惠！</div>
+              <div class="text-xs text-amber-900">存進愛店後下次搜店名秒出，每 3 天排程還會巡邏新優惠！</div>
               <div class="flex items-center gap-1.5 w-full sm:w-auto">
                 <select id="save-store-cat" class="px-2.5 py-1.5 rounded-lg border border-amber-300 bg-white text-slate-800 text-xs font-semibold flex-1 sm:flex-initial">
                   <option value="restaurant">歸類：🍽️ 餐廳聚餐</option>
@@ -273,68 +299,67 @@
             </div>
           </div>
 
-          <div id="saved-store-matched" class="hidden rounded-xl bg-emerald-50 border border-emerald-200 px-3.5 py-2.5 flex items-center justify-between gap-2 text-xs text-emerald-900">
+          <div id="saved-store-matched" class="hidden rounded-xl bg-emerald-50 border border-emerald-200 px-3 py-2 flex items-center justify-between gap-2 text-xs text-emerald-900">
             <div id="saved-store-matched-text" class="font-semibold"></div>
             <button onclick="switchTab('stores')" class="text-emerald-700 underline font-bold shrink-0">管理愛店</button>
           </div>
 
           <div class="flex items-center justify-between px-1">
             <div id="result-summary" class="text-xs font-bold text-slate-500"></div>
-            <div class="text-xs text-slate-400">點卡片看特店＆標記本月已刷滿</div>
+            <div class="text-[11px] text-slate-400">點卡片看條件、等級與特店</div>
           </div>
 
-          <div id="results-list" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+          <div id="results-list" class="grid grid-cols-1 md:grid-cols-2 gap-2.5"></div>
+
+          <!-- 🎁 P1-8 搜尋結果相關可領優惠區塊 -->
+          <div id="related-perks-box" class="hidden surface-card bg-white border border-purple-200 rounded-2xl p-3.5 shadow-sm space-y-2"></div>
         </section>
 
         <!-- ==================== TAB 1.5: 🎁 各卡可領優惠券 ＆ 限時登錄專區 ==================== -->
-        <section id="tab-perks" class="hidden space-y-3.5">
-          <div class="surface-card bg-white border border-slate-200 rounded-2xl p-4 shadow-sm space-y-3">
+        <section id="tab-perks" class="hidden space-y-3">
+          <div class="surface-card bg-white border border-slate-200 rounded-2xl p-3.5 shadow-sm space-y-2.5">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <h2 class="text-base font-extrabold">🎁 各卡必領優惠券 ＆ 限時搶登錄雷達</h2>
-                <p class="text-xs text-slate-500 mt-0.5">刷卡前先領券或登錄直接多賺 3%～10%！領完打勾「✅ 我已領」會自動記在你的個人雲端帳號。</p>
+                <p class="text-xs text-slate-500 mt-0.5">刷卡前先領券或登錄多賺 3%～10%！點右上角勾選即存個人雲端。</p>
               </div>
               <button id="btn-clear-perk-card-filter" onclick="clearPerkCardFilter()" class="hidden px-3 py-1 rounded-full bg-purple-100 text-purple-800 text-xs font-extrabold">
-                ✕ 取消單卡篩選（顯示全部）
+                ✕ 取消單卡篩選
               </button>
             </div>
 
-            <!-- 篩選列：只看我有的卡 vs 全部銀行 ＋ 優惠類型 -->
-            <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+            <input id="perk-search-input" type="text" oninput="renderPerksTab()" placeholder="🔍 搜尋優惠關鍵字（如：星巴克、悠遊卡、momo、日本...）" class="input-field w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs" />
+
+            <div class="flex flex-wrap items-center justify-between gap-2">
               <div class="flex items-center bg-slate-100 p-1 rounded-xl w-full sm:w-auto" id="perk-scope-bar">
-                <button id="pscope-mine" onclick="setPerkScope('mine')" class="flex-1 sm:flex-initial px-3 py-1.5 rounded-lg text-xs font-bold transition">
-                  💳 我手上的卡可領
-                </button>
-                <button id="pscope-all" onclick="setPerkScope('all')" class="flex-1 sm:flex-initial px-3 py-1.5 rounded-lg text-xs font-bold transition">
-                  🌐 全部銀行好康
-                </button>
+                <button id="pscope-mine" onclick="setPerkScope('mine')" class="flex-1 sm:flex-initial px-3 py-1.5 rounded-lg text-xs font-bold transition">💳 我手上的卡可領</button>
+                <button id="pscope-all" onclick="setPerkScope('all')" class="flex-1 sm:flex-initial px-3 py-1.5 rounded-lg text-xs font-bold transition">🌐 全部銀行好康</button>
               </div>
 
               <label class="flex items-center gap-1.5 text-xs font-semibold text-slate-500 cursor-pointer select-none">
                 <input id="chk-hide-claimed" type="checkbox" onchange="toggleHideClaimed(this.checked)" class="rounded accent-purple-600 w-3.5 h-3.5" />
-                <span>隱藏我已領取的項目</span>
+                <span>隱藏已領取</span>
               </label>
             </div>
 
-            <!-- 類型膠囊 -->
-            <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-0.5" id="perk-type-strip">
-              <button onclick="setPerkType('all')" data-ptype="all" class="ptype-btn px-3 py-1.5 rounded-full border text-xs font-bold shrink-0">🔥 全部類型</button>
-              <button onclick="setPerkType('coupon')" data-ptype="coupon" class="ptype-btn px-3 py-1.5 rounded-full border text-xs font-bold shrink-0">🎟️ App 免搶領券</button>
-              <button onclick="setPerkType('register')" data-ptype="register" class="ptype-btn px-3 py-1.5 rounded-full border text-xs font-bold shrink-0">⏰ 限時搶登錄</button>
-              <button onclick="setPerkType('cardday')" data-ptype="cardday" class="ptype-btn px-3 py-1.5 rounded-full border text-xs font-bold shrink-0">📅 固定卡友日／任務</button>
+            <div class="flex flex-wrap items-center gap-1.5" id="perk-type-strip">
+              <button onclick="setPerkType('all')" data-ptype="all" class="ptype-btn px-2.5 py-1 rounded-full border text-xs font-bold">🔥 全部</button>
+              <button onclick="setPerkType('coupon')" data-ptype="coupon" class="ptype-btn px-2.5 py-1 rounded-full border text-xs font-bold">🎟️ 免搶領券</button>
+              <button onclick="setPerkType('register')" data-ptype="register" class="ptype-btn px-2.5 py-1 rounded-full border text-xs font-bold">⏰ 限時登錄</button>
+              <button onclick="setPerkType('cardday')" data-ptype="cardday" class="ptype-btn px-2.5 py-1 rounded-full border text-xs font-bold">📅 卡友日／任務</button>
             </div>
           </div>
 
-          <div id="perks-list" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+          <div id="perks-list" class="grid grid-cols-1 md:grid-cols-2 gap-2.5"></div>
         </section>
 
         <!-- ==================== TAB 2: 我的信用卡 ＋ 許願新卡 ==================== -->
-        <section id="tab-wallet" class="hidden space-y-4">
+        <section id="tab-wallet" class="hidden space-y-3.5">
           <div class="surface-card bg-white border border-slate-200 rounded-2xl p-4 shadow-sm space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <h2 class="text-base font-extrabold">💳 設定我手上的信用卡（個人獨立同步）</h2>
-                <p class="text-xs text-slate-500 mt-0.5">打勾＝加入你的專屬卡夾，變更立即存回雲端且與其他帳號完全隔離！</p>
+                <p class="text-xs text-slate-500 mt-0.5">打勾＝加入卡夾，並可設定各卡的權益等級（如 UP選、L2、自扣狀態）。</p>
               </div>
               <div class="flex items-center gap-1.5">
                 <button onclick="toggleWishModal()" class="px-3 py-1.5 rounded-xl bg-pink-600 hover:bg-pink-700 text-white text-xs font-bold shadow-sm">🙋 許願官方新卡</button>
@@ -342,10 +367,9 @@
               </div>
             </div>
 
-            <!-- 🙋 許願新增官方卡片面板（每日 09:00 自動查齊特店入庫） -->
             <div id="wish-card-form" class="hidden rounded-xl border border-pink-200 bg-pink-50/70 p-3.5 space-y-3 text-slate-900">
               <div class="flex items-center justify-between">
-                <h3 class="text-xs font-extrabold text-pink-900">🙋 找不到你的卡？許願加入公用官方卡庫（每 3 天排程 09:00 自動查齊完整特店入庫！）</h3>
+                <h3 class="text-xs font-extrabold text-pink-900">🙋 找不到你的卡？許願加入公用官方卡庫（每 3 天 09:00 自動收錄！）</h3>
                 <button onclick="toggleWishModal()" class="text-xs text-slate-500">收起 ✕</button>
               </div>
               <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
@@ -356,7 +380,6 @@
               <div id="wish-pool-list" class="space-y-1.5 pt-1"></div>
             </div>
 
-            <!-- 手動自訂個人私房卡 -->
             <div id="add-card-form" class="hidden rounded-xl border border-blue-200 bg-blue-50/70 p-3.5 space-y-3 text-slate-900">
               <div class="flex items-center justify-between">
                 <h3 class="text-xs font-extrabold text-blue-900">➕ 當下馬上刷：手動新增個人自訂卡（僅你自己可見）</h3>
@@ -394,11 +417,11 @@
         </section>
 
         <!-- ==================== TAB 3: 常用愛店 ==================== -->
-        <section id="tab-stores" class="hidden space-y-4">
+        <section id="tab-stores" class="hidden space-y-3.5">
           <div class="surface-card bg-white border border-slate-200 rounded-2xl p-4 shadow-sm space-y-3">
             <div>
-              <h2 class="text-base font-extrabold">🏪 我的常用愛店與每週巡邏清單</h2>
-              <p class="text-xs text-slate-500 mt-0.5">只屬於你個人的私房店清單！每週一 09:00 排程會自動幫你巡邏有沒有最新銀行優惠。</p>
+              <h2 class="text-base font-extrabold">🏪 我的常用愛店與巡邏清單</h2>
+              <p class="text-xs text-slate-500 mt-0.5">只屬於你個人的私房店清單！每 3 天 09:00 排程會自動幫你巡邏有沒有最新銀行優惠。</p>
             </div>
             <div id="store-form-box" class="grid grid-cols-1 sm:grid-cols-12 gap-2 p-3 rounded-xl bg-slate-50 border border-slate-200">
               <input id="new-store-name" type="text" placeholder="輸入常去店名或網拍" class="input-field sm:col-span-5 px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs" />
@@ -418,7 +441,7 @@
         </section>
 
         <!-- ==================== TAB 4: 管理員專屬「邀請＆好友管理」 ==================== -->
-        <section id="tab-admin" class="hidden space-y-4">
+        <section id="tab-admin" class="hidden space-y-3.5">
           <div class="surface-card bg-white border border-slate-200 rounded-2xl p-4 shadow-sm space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div>
@@ -430,7 +453,6 @@
               </button>
             </div>
 
-            <!-- 邀請碼與上限設定 -->
             <div id="admin-settings-box" class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-end">
               <div class="sm:col-span-4">
                 <label class="block text-xs font-bold text-slate-500 mb-1">🎟️ 好友自助註冊邀請碼</label>
@@ -451,13 +473,11 @@
               </div>
             </div>
 
-            <!-- 已註冊帳號列表 -->
             <div class="space-y-2">
               <h3 class="text-xs font-extrabold text-slate-500">👥 已建立帳號清單（共 <span id="adm-user-count">0</span> 人）</h3>
               <div id="adm-users-list" class="space-y-2"></div>
             </div>
 
-            <!-- 許願池管理 -->
             <div class="space-y-2 pt-2 border-t border-slate-200">
               <h3 class="text-xs font-extrabold text-slate-500">🙋 好友許願新卡清單（每 3 天 09:00 自動處理）</h3>
               <div id="adm-wishes-list" class="space-y-1.5"></div>
@@ -494,9 +514,36 @@
 
   <script>
     const API_URL = 'https://script.google.com/macros/s/AKfycbyt-nyKzHekMCGyjxYVUX2VMrFZXbTH3voJIr4JTZEbzyr46KSRWG0zE7ChpzwH8AcScw/exec';
-    const CACHE_PREFIX = 'tw_cc_radar_cache_v7_';
-    const ACC_KEY = 'tw_cc_radar_acc_v5';
-    const PASS_KEY = 'tw_cc_radar_pass_v1';
+    const CACHE_PREFIX = 'tw_cc_radar_cache_v8_';
+    const ACC_KEY = 'tw_cc_radar_acc_v8';
+    const TOKEN_KEY = 'tw_cc_radar_token_v8';
+    const LEGACY_PASS_KEY = 'tw_cc_radar_pass_v1';
+    const LEGACY_ACC_KEY = 'tw_cc_radar_acc_v5';
+
+    function escHtml(str) {
+      return String(str == null ? '' : str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+    function escJs(str) {
+      return String(str == null ? '' : str)
+        .replace(/\\/g, '\\\\')
+        .replace(/'/g, "\\'")
+        .replace(/\n/g, ' ');
+    }
+    function getTaipeiDateStr() {
+      try {
+        return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Taipei', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+      } catch (e) {
+        return new Date().toISOString().slice(0, 10);
+      }
+    }
+    function getTaipeiYearMonth() {
+      return getTaipeiDateStr().slice(0, 7);
+    }
 
     const CATEGORIES = [
       { id: 'all',           label: '🔥 全部熱門' },
@@ -512,9 +559,27 @@
     ];
     const CAT_LABELS = Object.fromEntries(CATEGORIES.map(c => [c.id, c.label]));
 
-    // ==================== 台灣信用卡俗稱與手誤模糊搜尋字典 ====================
+    // ==================== P0-2 限定收單通路（僅接受特定聯名卡） ====================
+    const EXCLUSIVE_ACCEPTANCE = {
+      '好市多': {
+        onlyCard: '富邦 Costco 聯名卡',
+        note: '台灣好市多實體賣場僅收「富邦 Costco 聯名卡」（賣場 2%、線上 3% 無上限）或現金／儲值卡，其他銀行信用卡無法於結帳櫃檯刷卡。'
+      }
+    };
+
+    // ==================== 台灣信用卡俗稱與英文別名搜尋字典（P0-2 / P1-2） ====================
     const ALIAS_MAP = {
-      '711': '7-11', '小七': '7-11', '小7': '7-11', '7eleven': '7-11',
+      'costco': '好市多', '好事多': '好市多',
+      'starbucks': '星巴克', '星巴客': '星巴克',
+      'mcdonalds': '麥當勞', 'mcdonald': '麥當勞', 'mcd': '麥當勞', '麥當當': '麥當勞',
+      'kfc': '肯德基',
+      'ikea': 'IKEA', '宜家': 'IKEA',
+      'carrefour': '家樂福',
+      'watsons': '屈臣氏', '小屈': '屈臣氏',
+      'cosmed': '康是美', '小康': '康是美',
+      'shopee': '蝦皮購物', '蝦皮': '蝦皮購物',
+      'pchome': 'PChome 24h',
+      '711': '7-11', '小七': '7-11', '小7': '7-11', '7eleven': '7-11', '7-eleven': '7-11',
       '全家': '全家便利商店', 'familymart': '全家便利商店',
       '熊貓': 'foodpanda', 'panda': 'foodpanda', '富胖達': 'foodpanda',
       '吳柏毅': 'Uber Eats', 'ubereat': 'Uber Eats', 'ubereats': 'Uber Eats',
@@ -525,36 +590,75 @@
       'pxpay': '全聯福利中心', '全聯': '全聯福利中心', '大全聯': '全聯福利中心',
       'icash': 'icash Pay', 'icashpay': 'icash Pay',
       '酷朋': 'Coupang 酷澎', '酷澎': 'Coupang 酷澎', 'coupang': 'Coupang 酷澎',
-      '小屈': '屈臣氏', '小康': '康是美',
       '黑狗': 'Richart', '黑狗卡': 'Richart', '太陽卡': 'Richart', '玫瑰卡': 'Richart', 'gogo': 'Richart', 'flygo': 'Richart',
       '大衛': 'DAWAY', '大衛卡': 'DAWAY', 'daway': 'DAWAY',
       '大戶': 'DAWHO', '大戶卡': 'DAWHO', 'dawho': 'DAWHO',
       'sogo': '遠東SOGO', 'skm': '新光三越', '巨城': 'Big City 遠東巨城',
-      'kfc': '肯德基', '麥當當': '麥當勞', '星巴客': '星巴克', 'uniqulo': 'UNIQLO',
-      '泡泡馬特': 'POPMART', '唐吉軻德': '唐吉訶德', 'donki': '唐吉訶德'
+      'uniqulo': 'UNIQLO',
+      '泡泡馬特': 'POPMART', '唐吉軻德': '唐吉訶德', 'donki': '唐吉訶德',
+      '加油': '台灣中油',
+      '歐洲': '歐美', '德國': '歐美', '法國': '歐美', '英國': '歐美', '義大利': '歐美', '西班牙': '歐美', '荷蘭': '歐美', '瑞士': '歐美', '美國': '歐美'
     };
 
-    const NON_GENERAL_KEYWORDS = ['保費', '保險', '水費', '電費', '台電', '水電', '瓦斯', '牌照稅', '房屋稅', '地價稅', '綜所稅', '所得稅', '繳稅', '學費', '醫院', '診所', '掛號', '罰單', '規費', '勞健保', '儲值'];
-    const CVS_PX_KEYWORDS = ['7-11', '7-eleven', '全家', '萊爾富', 'ok超商', '超商', '全聯'];
-    const OVERSEAS_KEYWORDS = ['日本', '韓國', '泰國', '新加坡', '美國', '歐洲', '海外', '外幣', '日幣', '東京', '大阪', '沖繩', '首爾', 'agoda', 'booking'];
+    // ==================== P0-1 / P0-3 / P1-1 非一般消費關鍵字與分項繞道建議 ====================
+    const NON_GENERAL_KEYWORDS = [
+      '保費', '保險', '水費', '電費', '台電', '水電', '瓦斯',
+      '牌照稅', '房屋稅', '地價稅', '綜所稅', '所得稅', '繳稅',
+      '學費', '醫院', '診所', '掛號', '罰單', '規費', '勞健保',
+      '儲值', '加值', '悠遊卡', '一卡通', '一卡通加值', 'ipass加值', 'icash2.0', 'tpass', '定期票', '自動加值'
+    ];
+    const NON_GENERAL_ADVICE = [
+      { keys: ['保費', '保險'], text: '💡 <strong>保費繞道建議：</strong>一般高回饋神卡多排除保費（0%）。建議改用「保費專屬回饋卡」（約 1%～3%）或搭配各銀行保費 6～12 期 0 利率專案分攤現金流。' },
+      { keys: ['水費', '電費', '台電', '水電', '瓦斯', '牌照稅', '房屋稅', '地價稅', '綜所稅', '所得稅', '繳稅', '罰單', '規費', '勞健保'], text: '💡 <strong>水電／稅費繞道建議：</strong>直接刷卡幾乎皆 0%。可查「超商綁指定行動支付（如全支付、街口、icash Pay 當月代收活動）」或改用高利活存帳戶自動扣繳。' },
+      { keys: ['醫院', '診所', '掛號', '學費'], text: '💡 <strong>醫療／學費繞道建議：</strong>各大銀行條款將醫療院所與學費列為非一般消費（0%）。建議查詢「醫指付 / i繳費」當期銀行加碼或 0 利率分期活動。' },
+      { keys: ['悠遊卡', '一卡通', '加值', '自動加值', 'tpass', '定期票', 'icash2.0', '儲值'], text: '💡 <strong>交通／票證加值建議：</strong>悠遊卡／一卡通自動加值與 TPASS 皆不計入一般消費高回饋。建議改用「JCB 晶緻悠遊卡每月 1 日 09:00 搶登錄自動加值 10%（🎁 領優惠頁可設提醒）」或台新／聯邦等自動加值專屬活動。' }
+    ];
 
-    // ==================== 各卡多等級權益設定（預設皆採「免高資產主流等級」） ====================
+    // ==================== P0-6 / P0-8 / P0-9 關鍵字與排除清單 ====================
+    const CVS_PX_KEYWORDS = ['7-11', '7-eleven', '全家', '萊爾富', 'ok超商', '超商', '全聯'];
+    const MART_EXPLICIT_STORES = ['7-11', '7-eleven', '全家', '萊爾富', 'ok超商', '超商', '全聯', '家樂福', '大潤發', '愛買', '美廉社'];
+    const PAY_METHOD_TERMS = {
+      linepay: ['line pay', 'linepay'],
+      jkopay: ['街口', 'jkopay'],
+      applepay: ['apple pay', 'applepay']
+    };
+    const EXCLUDE_LINEPAY_CARDS = new Set(['dbs-aov', 'hsbc-liveplus']);
+    const NCCC_KEYWORDS = ['麥當勞', '肯德基', '摩斯', '漢堡王', '50嵐', '清心', '迷客夏', '可不可', '手搖'];
+
+    const EEA_KEYWORDS = [
+      '歐盟', '歐洲', '德國', '法國', '巴黎', '柏林', '義大利', '羅馬', '米蘭', '西班牙', '馬德里', '巴塞隆納',
+      '荷蘭', '阿姆斯特丹', '奧地利', '維也納', '捷克', '布拉格', '葡萄牙', '希臘', '比利時', '波蘭',
+      '瑞典', '丹麥', '芬蘭', '愛爾蘭', '匈牙利', '冰島', '挪威', '列支敦斯登', '北歐'
+    ];
+    const UK_KEYWORDS = ['英國', '倫敦', '曼徹斯特', '愛丁堡'];
+    const OVERSEAS_KEYWORDS = [
+      '日本', '韓國', '泰國', '曼谷', '新加坡', '馬來西亞', '越南', '菲律賓', '印度',
+      '美國', '紐約', '洛杉磯', '舊金山', '加拿大', '澳洲', '歐美', '瑞士',
+      '海外', '外幣', '日幣', '東京', '大阪', '沖繩', '京都', '北海道', '首爾', '釜山',
+      'agoda', 'booking', ...EEA_KEYWORDS, ...UK_KEYWORDS
+    ];
+    // 條款排除歐盟(EEA)／英國實體刷卡回饋的卡片
+    const EXCLUDE_EEA_CARDS = new Set([
+      'sinopac-daway', 'hsbc-liveplus', 'taishin-richart', 'esun-ubear', 'ubot-jiho', 'ubot-linepoints', 'ubot-linebank'
+    ]);
+
+    // ==================== 各卡多等級權益設定（含簡稱 shortLabel 供卡片正面小標籤使用） ====================
     const CARD_TIER_CONFIG = {
       'esun-unicard': {
         label: 'Unicard 方案等級',
-        summary: '各等級：簡單選 3% ／ 任意選 3.5% ／ UP選 4.5%',
+        summary: '簡單選 3% ／ 任意選 3.5% ／ UP選 4.5%',
         defaultTier: 'pick8',
         options: [
-          { id: 'simple', label: '簡單選 3%（免選店｜上限$5萬）' },
-          { id: 'pick8',  label: '任意選 3.5%（App選8家｜上限$4萬）[主流預設]' },
-          { id: 'up',     label: 'UP選 4.5%（任務免費或149點訂閱｜上限$14.2萬）' },
-          { id: 'basic',  label: '未辦電子帳單／未設玉山自扣（僅 0.3%）' }
+          { id: 'simple', short: '簡單選', label: '簡單選 3%（免選店｜上限$5萬）' },
+          { id: 'pick8',  short: '任意選', label: '任意選 3.5%（App選8家｜上限$4萬）[預設]' },
+          { id: 'up',     short: 'UP選',   label: 'UP選 4.5%（任務免費或149點訂閱｜上限$14.2萬）' },
+          { id: 'basic',  short: '未自扣', label: '未辦電子帳單／未設玉山自扣（僅 0.3%）' }
         ],
         apply(rule, tierId) {
           if (tierId === 'simple') return { ...rule, baseRate: 1, oldBonusRate: 2, newBonusRate: 3, bonusCapSpend: 50000 };
           if (tierId === 'up') return {
             ...rule, baseRate: 1, oldBonusRate: 3.5, newBonusRate: 4.5, bonusCapSpend: 142857,
-            tierAlert: '⚠️ UP選注意：需上月刷滿3萬＋玉山資產30萬免費，否則扣 149 點 e point 訂閱；當月升級後不可切回，且預設次月自動續訂（刷不滿 $14,900 記得月底前取消次月續訂）！'
+            tierAlert: '⚠️ UP選注意：需上月刷滿3萬＋玉山資產30萬免費，否則扣 149 點 e point；當月升級後不可切回且預設次月自動續訂（刷不滿 $14,900 記得月底前取消）！'
           };
           if (tierId === 'basic') return { ...rule, baseRate: 0.3, oldBonusRate: 0, newBonusRate: 0, bonusCapSpend: 0, tierAlert: '🚨 未完成電子帳單＋玉山帳戶自扣，一般消費僅 0.3% 且無百大特店加碼！' };
           return rule;
@@ -562,12 +666,12 @@
       },
       'cathay-cube': {
         label: 'CUBE 權益等級',
-        summary: '三大權益：L1 2% ／ L2 自扣 3% ／ L3 財管 3.3%（集精選固定 2%）',
+        summary: 'L1 2% ／ L2 自扣 3% ／ L3 財管 3.3%（集精選固定 2%）',
         defaultTier: 'l2',
         options: [
-          { id: 'l1', label: 'Level 1（2%｜僅持卡未設自扣）' },
-          { id: 'l2', label: 'Level 2（3%｜國泰自扣或App繳卡費）[主流預設]' },
-          { id: 'l3', label: 'Level 3（3.3%｜財富管理300萬貴賓）' }
+          { id: 'l1', short: 'L1', label: 'Level 1（2%｜僅持卡未設自扣）' },
+          { id: 'l2', short: 'L2', label: 'Level 2（3%｜國泰自扣或App繳卡費）[預設]' },
+          { id: 'l3', short: 'L3', label: 'Level 3（3.3%｜財富管理300萬貴賓）' }
         ],
         apply(rule, tierId) {
           if (rule.switchPlan.includes('集精選')) return rule;
@@ -578,15 +682,15 @@
       },
       'sinopac-dawho': {
         label: 'DAWHO 會員等級',
-        summary: '各等級：大大 1% ／ 大戶 3.5%（國外4.5%）／ 大戶Plus 5%（國外6%）',
+        summary: '大大 1% ／ 大戶 3.5%(國外4.5%) ／ 大戶Plus 5%(國外6%)',
         defaultTier: 'dawho',
         options: [
-          { id: 'dada',       label: '大大（未滿30萬｜國內1%／國外2%無加碼）' },
-          { id: 'dawho',      label: '大戶（滿30萬或新戶+自扣｜國內3.5%／國外4.5%）[主流預設]' },
-          { id: 'dawho_plus', label: '大戶Plus（滿100萬+換匯或台股任務｜國內5%／國外6%）' }
+          { id: 'dada',       short: '大大',    label: '大大（未滿30萬｜國內1%／國外2%）' },
+          { id: 'dawho',      short: '大戶',    label: '大戶（滿30萬或新戶+自扣｜國內3.5%／國外4.5%）[預設]' },
+          { id: 'dawho_plus', short: '大戶Plus', label: '大戶Plus（滿100萬+換匯/台股任務｜國內5%／國外6%）' }
         ],
         apply(rule, tierId) {
-          if (tierId === 'dada') return { ...rule, oldBonusRate: 0, newBonusRate: 0, bonusCapSpend: 0, tierAlert: '⚠️ 大大等級無指定任務與七大通路加碼，僅享國內 1%／國外 2% 基本回饋。' };
+          if (tierId === 'dada') return { ...rule, oldBonusRate: 0, newBonusRate: 0, bonusCapSpend: 0, tierAlert: '⚠️ 大大等級無七大通路加碼，僅享國內 1%／國外 2% 基本回饋。' };
           if (tierId === 'dawho_plus') {
             if (rule.newBonusRate >= 15) return { ...rule, oldBonusRate: 4 };
             return { ...rule, oldBonusRate: 4, newBonusRate: Math.max(rule.newBonusRate, 4), bonusCapSpend: 25000 };
@@ -596,109 +700,145 @@
       },
       'taishin-richart': {
         label: '台新自扣狀態',
-        summary: '自扣差異：有台新自扣 3.3%~3.8% ／ 未設自扣僅 1.3%',
+        summary: '有台新自扣 3.3%~3.8% ／ 未設自扣僅 1.3%',
         defaultTier: 'autodebit',
         options: [
-          { id: 'autodebit',    label: '已設台新帳戶自扣（最高 3.3%~3.8%）[主流預設]' },
-          { id: 'no_autodebit', label: '未設台新帳戶自扣（縮水僅剩 1.3%）' }
+          { id: 'autodebit',    short: '已自扣', label: '已設台新帳戶自扣（最高 3.3%~3.8%）[預設]' },
+          { id: 'no_autodebit', short: '未自扣', label: '未設台新帳戶自扣（縮水僅剩 1.3%）' }
         ],
         apply(rule, tierId) {
-          if (tierId === 'no_autodebit') return { ...rule, baseRate: 0.3, oldBonusRate: 1.0, newBonusRate: 1.0, bonusCapSpend: 0, tierAlert: '🚨 未設定台新帳戶自動扣繳卡費，切換刷各通路最高僅剩 1.3%！' };
+          if (tierId === 'no_autodebit') return { ...rule, baseRate: 0.3, oldBonusRate: 1.0, newBonusRate: 1.0, bonusCapSpend: 0, tierAlert: '🚨 未設定台新帳戶自扣，切換刷各通路最高僅剩 1.3%！' };
           return rule;
         }
       },
       'hsbc-liveplus': {
         label: '滙豐自扣加碼',
-        summary: '自扣差異：有滙豐自扣 4.88%（亞洲餐飲5.88%）／ 無自扣少 1%',
+        summary: '有滙豐自扣 4.88%(亞洲餐飲5.88%) ／ 無自扣少 1%',
         defaultTier: 'autodebit',
         options: [
-          { id: 'autodebit',    label: '已設滙豐帳戶自扣（4.88%／亞洲餐飲5.88%）[主流預設]' },
-          { id: 'no_autodebit', label: '未設滙豐自扣（3.88%／亞洲餐飲4.88%）' }
+          { id: 'autodebit',    short: '已自扣', label: '已設滙豐帳戶自扣（4.88%／亞洲餐飲5.88%）[預設]' },
+          { id: 'no_autodebit', short: '無自扣', label: '未設滙豐自扣（3.88%／亞洲餐飲4.88%）' }
         ],
         apply(rule, tierId) {
           if (tierId === 'no_autodebit' && rule.oldBonusRate >= 4) {
             return { ...rule, oldBonusRate: +(rule.oldBonusRate - 1).toFixed(2), newBonusRate: +(Math.max(0, rule.newBonusRate - 1)).toFixed(2), bonusCapSpend: 29600 };
+          }
+          // P1-7：Live+ 國內三大通路(4.88%)拆成兩層上限：3%(上限$29,600) + 自扣1%(上限$20,000)
+          if (tierId === 'autodebit' && rule.oldBonusRate === 4) {
+            return {
+              ...rule,
+              bonusCapSpend: 29600,
+              bonuses: [
+                { rate: 3, capSpend: 29600, pool: 'liveplus-3pct' },
+                { rate: 1, capSpend: 20000, pool: 'liveplus-autodebit' }
+              ]
+            };
+          }
+          // 亞洲餐飲(5.88%)：3%(上限$29,600) + 亞洲1%(無上限或依活動) + 自扣1%(上限$20,000)
+          if (tierId === 'autodebit' && rule.oldBonusRate === 5) {
+            return {
+              ...rule,
+              bonusCapSpend: 29600,
+              bonuses: [
+                { rate: 3, capSpend: 29600, pool: 'liveplus-3pct' },
+                { rate: 1, capSpend: 20000, pool: 'liveplus-autodebit' },
+                { rate: 1, capSpend: 20000, pool: 'liveplus-asia' }
+              ]
+            };
           }
           return rule;
         }
       },
       'hsbc-cashback': {
         label: '匯鑽兌換等級',
-        summary: '兌換差異：一般折抵 3%（免資產）／ 30萬資產+5千點翻倍 6%',
+        summary: '一般折抵 3% ／ 30萬資產+5千點翻倍 6%',
         defaultTier: 'standard',
         options: [
-          { id: 'standard', label: '一般現金積點折抵（3%｜免30萬資產門檻）[主流預設]' },
-          { id: 'double6',  label: '帳戶累積翻倍（6%｜需滙豐資產30萬+集滿5千點）' }
+          { id: 'standard', short: '一般3%', label: '一般現金積點折抵（3%｜免30萬資產）[預設]' },
+          { id: 'double6',  short: '翻倍6%', label: '帳戶累積翻倍（6%｜需滙豐資產30萬+5千點）' }
         ],
         apply(rule, tierId) {
-          if (tierId === 'double6') return { ...rule, baseRate: 2, oldBonusRate: 4, newBonusRate: 4, bonusCapSpend: 66666, tierAlert: '💡 6% 翻倍提醒：須先至平台將兌換方式改為「帳戶累積」，集滿 5,000 點且滙豐往來資產達 30 萬即可換 $10,000 刷卡金。' };
+          if (tierId === 'double6') return { ...rule, baseRate: 2, oldBonusRate: 4, newBonusRate: 4, bonusCapSpend: 66666, tierAlert: '💡 6% 翻倍提醒：須先將兌換方式改為「帳戶累積」，集滿 5,000 點且滙豐資產達 30 萬。' };
           return { ...rule, baseRate: 1, oldBonusRate: 2, bonusCapSpend: 100000 };
         }
       },
       'ctbc-uniopen': {
         label: '統一踩點任務',
-        summary: '任務差異：免踩點（直刷3%／icash Pay 7%）／ 踩點滿5家最高 +4% → 11%',
+        summary: '免踩點(3%/icash Pay 7%) ／ 踩點滿5家+4%→11%',
         defaultTier: 'base',
         options: [
-          { id: 'base',    label: '一般免踩點（直刷 3% ／ 綁 icash Pay 7%）[主流預設]' },
-          { id: 'stamp11', label: '當月跨品牌踩點滿 5 家（再+4% → 最高 11%）' }
+          { id: 'base',    short: '免踩點', label: '一般免踩點（直刷 3% ／ icash Pay 7%）[預設]' },
+          { id: 'stamp11', short: '踩點11%', label: '當月跨品牌踩點滿 5 家（再+4% → 最高 11%）' }
         ],
         apply(rule, tierId) {
           if (tierId === 'stamp11' && !(rule.cats.length === 1 && rule.cats[0] === 'japan')) {
-            return { ...rule, oldBonusRate: +(rule.oldBonusRate + 4).toFixed(2), newBonusRate: +(rule.newBonusRate + 4).toFixed(2), tierAlert: '💡 踩點提醒：需每月於中信 App 領取踩點任務並於統一集團 5 個不同品牌單筆滿 $199。' };
+            return { ...rule, oldBonusRate: +(rule.oldBonusRate + 4).toFixed(2), newBonusRate: +(rule.newBonusRate + 4).toFixed(2), tierAlert: '💡 踩點提醒：需每月於中信 App 領取任務並於統一集團 5 個不同品牌單筆滿 $199。' };
           }
           return rule;
         }
       },
       'sinopac-daway': {
         label: 'DAWAY 等級狀態',
-        summary: '等級差異：DAWAY GO（電子帳單+永豐自扣 2%/新戶8%）／ 未達標僅 0.5%',
+        summary: 'DAWAY GO(電子帳單+自扣 2%/新戶8%) ／ 未達標 0.5%',
         defaultTier: 'daway_go',
         options: [
-          { id: 'daway_go', label: '已達 DAWAY GO（電子帳單+永豐自扣｜2%/新戶8%）[主流預設]' },
-          { id: 'basic',    label: '未設電子帳單或永豐自扣（無加碼｜國內僅 0.5%）' }
+          { id: 'daway_go', short: 'DAWAY GO', label: '已達 DAWAY GO（電子帳單+永豐自扣｜2%/新戶8%）[預設]' },
+          { id: 'basic',    short: '未達標',   label: '未設電子帳單或永豐自扣（無加碼｜國內僅 0.5%）' }
         ],
         apply(rule, tierId) {
-          if (tierId === 'basic') return { ...rule, oldBonusRate: 0, newBonusRate: 0, bonusCapSpend: 0, tierAlert: '🚨 未同時設定電子帳單＋永豐帳戶自動扣繳，無法升等 DAWAY GO，綁 LINE Pay 也只有國內 0.5%！' };
+          if (tierId === 'basic') return { ...rule, oldBonusRate: 0, newBonusRate: 0, bonusCapSpend: 0, tierAlert: '🚨 未同時設定電子帳單＋永豐帳戶自扣，綁 LINE Pay 也只有國內 0.5%！' };
           return rule;
         }
       },
       'dbs-aov': {
         label: '星展自扣狀態',
-        summary: '自扣差異：有星展自扣享精選 10%（海外5%）／ 未設自扣僅 1%',
+        summary: '有星展自扣 10%(海外5%) ／ 未設自扣僅 1%',
         defaultTier: 'autodebit',
         options: [
-          { id: 'autodebit',    label: '已設星展帳戶自扣＋電子帳單（精選 10%／海外 5%）[主流預設]' },
-          { id: 'no_autodebit', label: '未設星展帳戶自扣（無加碼｜僅基本 1%）' }
+          { id: 'autodebit',    short: '已自扣', label: '已設星展帳戶自扣＋電子帳單（精選 10%／海外 5%）[預設]' },
+          { id: 'no_autodebit', short: '未自扣', label: '未設星展帳戶自扣（無加碼｜僅基本 1%）' }
         ],
         apply(rule, tierId) {
-          if (tierId === 'no_autodebit') return { ...rule, oldBonusRate: 0, newBonusRate: 0, bonusCapSpend: 0, tierAlert: '🚨 星展傳說對決卡精選 10% 與海外 5% 皆強制要求設定「星展帳戶自動轉帳扣繳」，未設定僅剩 1%！' };
+          if (tierId === 'no_autodebit') return { ...rule, oldBonusRate: 0, newBonusRate: 0, bonusCapSpend: 0, tierAlert: '🚨 星展傳說對決卡精選 10% 與海外 5% 強制要求設定星展帳戶自扣，未設僅剩 1%！' };
+          return rule;
+        }
+      },
+      'fubon-j': {
+        label: '富邦 J 卡自扣/電子帳單',
+        summary: '已設自扣/電子帳單 日韓泰3%(登錄6%) ／ 未設僅 0.5%',
+        defaultTier: 'autodebit',
+        options: [
+          { id: 'autodebit',    short: '已自扣', label: '已設富邦自扣或電子帳單（日韓泰 3%／登錄滿千 6%）[預設]' },
+          { id: 'no_autodebit', short: '未達標', label: '未設自扣且未取消實體帳單（縮水僅 0.5%）' }
+        ],
+        apply(rule, tierId) {
+          if (tierId === 'no_autodebit') return { ...rule, baseRate: 0.5, oldBonusRate: 0, newBonusRate: 0, bonusCapSpend: 0, tierAlert: '🚨 富邦 J 卡日韓泰 3%／6% 須設定富邦帳戶自扣或電子帳單（取消實體帳單），否則僅剩 0.5%！' };
           return rule;
         }
       }
     };
 
-    // ==================== 全卡庫 19 張卡必備門檻條件（電子帳單／自扣／任務） ====================
+    // ==================== 全卡庫必備門檻條件（置於展開詳情中） ====================
     const CARD_PREREQ_CONFIG = {
-      'esun-unicard':    { tags: ['📄 必辦電子帳單', '🏦 必設玉山自扣'], mustDo: '申辦玉山電子／簡訊帳單 ＋ 綁定玉山臺幣帳戶自動扣繳卡費成功。', missPenalty: '少任一項：基本 1% 縮水為 0.3%，且不享簡單選／任意選／UP選百大特店加碼；電子帳單亦為免年費條件。' },
-      'cathay-cube':     { tags: ['📄 電子帳單免年費', '🏦 國泰自扣或App繳費享L2(3%)'], mustDo: '申辦電子帳單享免年費；設定本人國泰帳戶自動扣繳（或用 CUBE App 繳卡費）次月起升等 Level 2（3%）。', missPenalty: '未設自扣且未用 App 繳卡費則停留在 Level 1（三大權益降為 2%）；當天 23:59 前未切對權益則僅 0.3%。' },
-      'taishin-richart': { tags: ['📄 電子帳單免年費', '🏦 必設台新自扣(3.3%~3.8%)'], mustDo: '使用電子／行動簡訊帳單免年費 ＋ 設定台新／Richart 帳戶自動扣繳信用卡款。', missPenalty: '未設定台新帳戶自動扣繳，切換刷各方案最高回饋直接從 3.8% 縮水剩 1.3%！' },
-      'dbs-aov':         { tags: ['📄 電子帳單免年費', '🏦 必設星展自扣才有10%'], mustDo: '申請電子帳單（免次年 $3,000 年費）＋ 設定星展銀行帳戶自動轉帳扣繳卡費。', missPenalty: '未設星展帳戶自動扣繳：精選生活／遊戲／外送／蝦皮 10% 與海外 5% 加碼全部失效，僅剩 1%！' },
-      'hsbc-liveplus':   { tags: ['📄 必辦電子帳單', '🏦 滙豐自扣多+1%(達4.88%)'], mustDo: '全程使用電子／行動帳單（免年費）＋ 設定滙豐銀行帳戶自動扣繳享額外 +1% 加碼（上限 200 點＝刷 $20,000）。', missPenalty: '未設滙豐自扣則少 1%（國內三大通路降為 3.88%）；若綁 LINE Pay／街口等第三方支付結帳則無通路加碼。' },
-      'hsbc-cashback':   { tags: ['📄 電子帳單免年費', '💰 翻倍6%需30萬資產+帳戶累積'], mustDo: '使用電子／行動帳單免年費；欲享 6% 須於兌換平台改選「帳戶累積」、集滿 5,000 點且滙豐總資產達 30 萬元。', missPenalty: '未滿 30 萬資產或選自動折抵帳單，仍享指定通路無門檻 3% 現金回饋。' },
-      'sinopac-daway':   { tags: ['📄 必辦電子帳單', '🏦 必設永豐自扣', '🔗 必綁台灣LINE Pay'], mustDo: '設定電子／行動帳單 ＋ 永豐（或京城）帳戶自動扣繳升等「DAWAY GO」＋ 綁定台灣 LINE Pay 掃碼／線上付款。', missPenalty: '未辦電子帳單或未設自扣則無 LINE Pay 加碼（僅 0.5%）；拿實體卡直刷國內也僅 0.5%！' },
-      'sinopac-dawho':   { tags: ['📄 必辦電子帳單', '🏦 必設大戶數帳自扣', '💰 月均財富滿30萬(或新戶)'], mustDo: '設定電子／行動帳單 ＋ DAWHO 數位帳戶自動扣繳 ＋ 當月平均財富達 30 萬（或為新開戶次月底前）維持「大戶」等級。', missPenalty: '資產未滿 30 萬掉回「大大」等級，或未設大戶自扣／電子帳單，將失去加碼僅剩國內 1%／國外 2%。' },
-      'sinopac-sport':   { tags: ['📄 必辦電子帳單', '🏦 必設永豐自扣', '🏃 大咖App月滿1萬大卡'], mustDo: '電子／行動帳單 ＋ 永豐帳戶自動扣繳 ＋ 開啟「大咖 DACARD App」同步運動數據每月達 10,000 大卡（每10天至少開App同步一次）。', missPenalty: '當月未達 10,000 大卡或未開 App 同步，整月無運動與感應支付加碼（僅剩基本 1%）。' },
-      'esun-ubear':      { tags: ['📄 必辦電子帳單'], mustDo: '申辦玉山帳單 e 化（Email／簡訊電子帳單）即享免年費與網購／行動支付 3%、影音 10% 回饋。', missPenalty: '未申請電子帳單需留意年費門檻（每年消費 1 筆搭配電子帳單即免年費）。' },
-      'ctbc-uniopen':    { tags: ['📄 電子帳單免年費', '🔗 中信App必綁uniopen會員'], mustDo: '於中國信託 Home Bank App 完成連結個人 uniopen（OPENPOINT）會員帳號 ＋ 電子帳單。', missPenalty: '未連結 uniopen 會員帳號將無法匯入 OPENPOINT 加碼點數；綁 icash Pay 加碼單筆須滿 $199。' },
-      'ctbc-linepay':    { tags: ['📄 電子帳單免年費', '🔗 必綁LINE Pay台灣帳號'], mustDo: '綁定台灣 LINE Pay 帳號（終身免年費）＋ 指定特店活動需先於 LINE 錢包領券或登錄。', missPenalty: '未綁定 LINE Pay 帳號無法獲得 LINE POINTS 回饋。' },
-      'taishin-jkopay':  { tags: ['📄 必辦電子帳單', '📱 必綁街口支付App掃碼'], mustDo: '使用電子／行動簡訊帳單免年費 ＋ 綁定街口支付 App 於精選通路掃碼結帳。', missPenalty: '拿實體卡直刷不享街口精選通路加碼。' },
-      'fubon-momo':      { tags: ['📄 電子帳單免年費', '🔗 綁momo會員帳號'], mustDo: '申請電子帳單免年費 ＋ 綁定本人 momo 購物網會員帳號；千大品牌與限時活動記得至 momo 登記。', missPenalty: '未登錄當期加碼活動時，momo 站內維持基礎權益回饋。' },
-      'fubon-j':         { tags: ['📄 電子帳單免年費', '⏰ 日韓6%需每季登錄'], mustDo: '申請電子帳單免年費；日韓基本 3% 免登錄無上限，額外加碼至 6% 須於富邦官網／App 每季搶登錄且限當地實體刷卡。', missPenalty: '未登錄到每季加碼名額仍保底享有日韓 3% 無上限。' },
-      'ubot-jiho':       { tags: ['📄 電子帳單免年費', '🏦 國內加碼需聯邦自扣'], mustDo: '申辦電子化帳單免年費 ＋ 設定聯邦帳戶（如 New New Bank）自動扣繳享國內日系名店與一般加碼；日本 4% 需綁 Apple Pay (QUICPay)。', missPenalty: '未設定聯邦自扣將少掉自扣加碼 % 數；日本未用 Apple Pay 感應則為日幣 2.5% 無上限。' },
-      'ubot-linepoints': { tags: ['📄 必辦電子帳單', '🏦 必設聯邦自扣', '🔗 必綁LINE Pay'], mustDo: '必須申辦電子化帳單 ＋ 維持綁定 LINE Pay ＋ 設定聯邦帳戶自動扣繳（偶數日加碼需當月登錄且單筆滿額）。', missPenalty: '未申辦電子化帳單連基本國內外 LINE POINTS 回饋都會降級失效！' },
-      'ubot-linebank':   { tags: ['📄 電子帳單免年費', '🏦 必設LINE Bank自扣'], mustDo: '申辦電子化帳單免年費 ＋ 設定 LINE Bank 主帳戶自動扣繳信用卡費。', missPenalty: '未設自動扣繳則少自扣加碼回饋。' },
-      'dbs-eco':         { tags: ['📄 電子帳單免年費', '💳 海外5%限指定國實體刷卡'], mustDo: '申請電子帳單享免次年年費；日韓泰新美歐 5% 限當地實體商店刷實體卡或 Apple Pay／Samsung Pay。', missPenalty: '海外線上網購不計入當地實體 5% 加碼（算一般 1%）。' }
+      'esun-unicard':    { tags: ['📄 必辦電子帳單', '🏦 必設玉山自扣'], mustDo: '申辦玉山電子／簡訊帳單 ＋ 綁定玉山臺幣帳戶自動扣繳卡費。', missPenalty: '少任一項：基本 1% 縮水為 0.3%，且無百大特店加碼。' },
+      'cathay-cube':     { tags: ['📄 電子帳單免年費', '🏦 國泰自扣享L2(3%)'], mustDo: '電子帳單免年費；國泰帳戶自扣（或用 CUBE App 繳卡費）次月升等 L2（3%）。', missPenalty: '未設自扣停留在 L1（2%）；當日 23:59 前未切對權益僅 0.3%。' },
+      'taishin-richart': { tags: ['📄 電子帳單免年費', '🏦 必設台新自扣'], mustDo: '電子帳單免年費 ＋ 設定台新／Richart 帳戶自動扣繳卡費。', missPenalty: '未設台新自扣，切換刷最高回饋從 3.8% 縮水剩 1.3%！' },
+      'dbs-aov':         { tags: ['📄 電子帳單免年費', '🏦 必設星展自扣'], mustDo: '電子帳單免年費 ＋ 設定星展銀行帳戶自動轉帳扣繳卡費。', missPenalty: '未設星展自扣：精選 10% 與海外 5% 全部失效，僅剩 1%！' },
+      'hsbc-liveplus':   { tags: ['📄 必辦電子帳單', '🏦 滙豐自扣+1%'], mustDo: '全程電子帳單 ＋ 滙豐帳戶自扣享額外 +1%（上限 200 點＝刷 $20,000）。', missPenalty: '未設自扣少 1%；綁 LINE Pay／街口無加碼；建議刷實體卡最穩（Apple Pay 偶有 MCC 失準風險）。' },
+      'hsbc-cashback':   { tags: ['📄 電子帳單免年費', '💰 6%需30萬資產'], mustDo: '電子帳單免年費；翻倍 6% 須改選「帳戶累積」、集滿 5,000 點且滙豐資產達 30 萬。', missPenalty: '未滿 30 萬仍享指定通路無門檻 3% 現金回饋。' },
+      'sinopac-daway':   { tags: ['📄 必辦電子帳單', '🏦 必設永豐自扣', '🔗 必綁LINE Pay'], mustDo: '電子帳單 ＋ 永豐帳戶自扣升等「DAWAY GO」＋ 綁台灣 LINE Pay 付款。', missPenalty: '未設自扣或拿實體卡／Apple Pay 國內直刷皆僅 0.5%！歐盟/英國實體無回饋。' },
+      'sinopac-dawho':   { tags: ['📄 必辦電子帳單', '🏦 大戶數帳自扣', '💰 均額滿30萬'], mustDo: '電子帳單 ＋ DAWHO 數帳自扣 ＋ 月均財富滿 30 萬（或新戶次月底前）維持「大戶」。', missPenalty: '未滿 30 萬掉回「大大」，僅剩國內 1%／國外 2%。' },
+      'sinopac-sport':   { tags: ['📄 必辦電子帳單', '🏦 永豐自扣', '🏃 月滿1萬大卡'], mustDo: '電子帳單 ＋ 永豐自扣 ＋ 大咖 App 同步運動每月達 10,000 大卡 ＋ 使用 Apple Pay／GP／SP／Garmin Pay。', missPenalty: '未達運動門檻或刷實體卡皆僅剩基本 1%！' },
+      'esun-ubear':      { tags: ['📄 必辦電子帳單'], mustDo: '玉山電子帳單免年費；網購／LINE Pay／街口 3%、指定影音 10%。', missPenalty: '實體店感應 Apple Pay 僅 1%（無 3% 網購加碼）。' },
+      'ctbc-uniopen':    { tags: ['📄 電子帳單免年費', '🔗 必綁uniopen'], mustDo: '於中信 Home Bank App 連結 uniopen 會員帳號 ＋ 電子帳單。', missPenalty: '未連結會員無法匯入 OPENPOINT 加碼；icash Pay 加碼單筆須滿 $199。' },
+      'ctbc-linepay':    { tags: ['📄 電子帳單免年費', '🔗 必綁LINE Pay'], mustDo: '綁定台灣 LINE Pay 帳號（免年費）＋ 特店活動須留意領券或登錄。', missPenalty: '未綁 LINE Pay 無法拿 LINE POINTS；非指定特店一般僅 1%。' },
+      'taishin-jkopay':  { tags: ['📄 必辦電子帳單', '📱 必用街口App'], mustDo: '電子帳單 ＋ 綁定街口支付 App 於精選通路掃碼結帳。', missPenalty: '拿實體卡直刷不享街口精選通路加碼。' },
+      'fubon-momo':      { tags: ['📄 電子帳單免年費', '🔗 綁momo會員'], mustDo: '電子帳單 ＋ 綁定 momo 會員；千大品牌與限時活動記得至 momo 登記。', missPenalty: '未登錄當期加碼活動時，momo 站內維持基礎回饋。' },
+      'fubon-j':         { tags: ['📄 電子帳單/富邦自扣', '⏰ 6%需登錄且滿$1,000'], mustDo: '設定富邦自扣或電子帳單（取消實體帳單）享日韓泰 3% 無上限；加碼至 6% 須每季搶登錄且單筆滿 $1,000。', missPenalty: '未設自扣/電子帳單僅 0.5%；未登錄或單筆未滿 $1,000 則為 3%。' },
+      'ubot-jiho':       { tags: ['📄 電子帳單免年費', '🏦 聯邦自扣'], mustDo: '電子帳單 ＋ 聯邦帳戶自扣；日本 4% 需綁 Apple Pay (QUICPay)；國內日系餐飲 10% 現折限出示實體卡。', missPenalty: '國內日系餐飲用 Apple Pay 無 10% 現折；日本未用 QUICPay 則為 2.5%。' },
+      'ubot-linepoints': { tags: ['📄 必辦電子帳單', '🏦 聯邦自扣', '🔗 必綁LINE Pay'], mustDo: '必須申辦電子化帳單 ＋ 綁定 LINE Pay ＋ 聯邦帳戶自扣。', missPenalty: '未辦電子帳單連基本回饋都會失效！' },
+      'ubot-linebank':   { tags: ['📄 電子帳單免年費', '🏦 LINE Bank自扣'], mustDo: '電子帳單 ＋ 設定 LINE Bank 主帳戶自動扣繳卡費。', missPenalty: '未設自扣少加碼回饋。' },
+      'dbs-eco':         { tags: ['📄 電子帳單免年費', '💳 限當地實體刷卡'], mustDo: '電子帳單免年費；日韓泰新美歐 5% 限當地實體商店刷實體卡或 Apple Pay／Samsung Pay。', missPenalty: '海外線上網購不計入當地實體 5% 加碼（算一般 1%）。' }
     };
 
     const state = {
@@ -712,10 +852,12 @@
       tierMode: 'existing',
       noHassle: false,
       deductFxFee: false,
+      fxFeeUserTouched: false,
       fallbackCat: null,
       expandedCardId: null,
       user: null,
-      currentMonth: '2026-12',
+      currentMonth: getTaipeiYearMonth(),
+      validUntil: '2026-12-31',
       cards: [],
       myWallet: {},
       savedStores: [],
@@ -756,9 +898,9 @@
       return terms.some(term => tLow.includes(term) || (term.length >= 2 && tComp.includes(term)) || (tLow.length >= 2 && term.includes(tLow)));
     }
 
-    // ==================== 憑證與快取管理 ====================
-    function getCacheKey(acc, pass) {
-      const str = (acc || '') + ':' + (pass || '');
+    // ==================== P0-13 Token 安全憑證與快取管理（零明碼密碼） ====================
+    function getCacheKey(acc) {
+      const str = String(acc || 'guest').toLowerCase();
       let h = 0;
       for (let i = 0; i < str.length; i++) h = ((h << 5) - h + str.charCodeAt(i)) | 0;
       return CACHE_PREFIX + Math.abs(h);
@@ -767,15 +909,26 @@
       try {
         return {
           account: localStorage.getItem(ACC_KEY) || '',
-          key: localStorage.getItem(PASS_KEY) || ''
+          token: localStorage.getItem(TOKEN_KEY) || ''
         };
-      } catch (e) { return { account: '', key: '' }; }
+      } catch (e) { return { account: '', token: '' }; }
     }
-    function setSavedAuth(account, key) {
+    function setSavedAuth(account, token) {
       try {
         localStorage.setItem(ACC_KEY, account || '');
-        localStorage.setItem(PASS_KEY, key || '');
+        localStorage.setItem(TOKEN_KEY, token || '');
+        localStorage.removeItem(LEGACY_PASS_KEY);
+        localStorage.removeItem(LEGACY_ACC_KEY);
       } catch (e) {}
+    }
+
+    function toggleMobileMoreMenu(e) {
+      e.stopPropagation();
+      document.getElementById('mobile-more-menu').classList.toggle('hidden');
+    }
+    function closeMobileMoreMenu() {
+      const m = document.getElementById('mobile-more-menu');
+      if (m) m.classList.add('hidden');
     }
 
     function switchAuthMode(mode) {
@@ -793,12 +946,23 @@
       }
     }
 
-    function lockApp() {
+    function lockApp(silent) {
       const old = getSavedAuth();
+      if (old.token) {
+        try {
+          fetch(API_URL, {
+            method: 'POST', credentials: 'omit', redirect: 'follow',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({ action: 'logout', token: old.token })
+          }).catch(() => {});
+        } catch (e) {}
+      }
       try {
         localStorage.removeItem(ACC_KEY);
-        localStorage.removeItem(PASS_KEY);
-        if (old.key) localStorage.removeItem(getCacheKey(old.account, old.key));
+        localStorage.removeItem(TOKEN_KEY);
+        localStorage.removeItem(LEGACY_PASS_KEY);
+        localStorage.removeItem(LEGACY_ACC_KEY);
+        if (old.account) localStorage.removeItem(getCacheKey(old.account));
       } catch (e) {}
       state.user = null; state.cards = []; state.myWallet = {}; state.savedStores = []; state.wishes = []; state.perks = []; state.claimedPerks = []; state.adminData = null;
       state.activeTab = 'search';
@@ -812,28 +976,41 @@
       document.getElementById('login-error').classList.add('hidden');
       document.getElementById('lock-overlay').classList.remove('hidden');
       switchTab('search');
-      showToast('🔒 已安全登出，可切換帳號或用邀請碼註冊');
+      if (!silent) showToast('🔒 已安全登出，Session Token 已撤銷');
     }
 
     async function submitLogin(e) {
       e.preventDefault();
-      const acc = document.getElementById('login-account').value.trim();
-      const key = document.getElementById('login-passcode').value.trim();
+      const account = document.getElementById('login-account').value.trim();
+      const password = document.getElementById('login-passcode').value.trim();
       const errEl = document.getElementById('login-error');
       const btn = document.getElementById('btn-unlock');
-      if (!key) { errEl.textContent = '請輸入密碼'; errEl.classList.remove('hidden'); return; }
+      if (!password) { errEl.textContent = '請輸入密碼'; errEl.classList.remove('hidden'); return; }
       errEl.classList.add('hidden');
-      btn.disabled = true; btn.textContent = '驗證中...';
-      const ok = await refreshFromCloud(false, { account: acc, key: key });
-      btn.disabled = false; btn.textContent = '🔓 進入我的卡夾（本裝置自動記住）';
-      if (ok) {
-        const finalAcc = state.user ? state.user.id : acc;
-        setSavedAuth(finalAcc, key);
-        persistCurrentStateToCache(finalAcc, key);
+      btn.disabled = true; btn.textContent = '安全驗證中...';
+      try {
+        const res = await fetch(API_URL, {
+          method: 'POST', credentials: 'omit', redirect: 'follow',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'login', account, password })
+        });
+        const json = await res.json();
+        btn.disabled = false; btn.textContent = '🔓 進入我的卡夾（Token 安全記住）';
+        if (!json.ok || !json.token) {
+          errEl.textContent = '❌ ' + (json.error || '帳號或密碼錯誤，請重新確認');
+          errEl.classList.remove('hidden');
+          return;
+        }
+        const finalAcc = (json.data && json.data.user && json.data.user.id) ? json.data.user.id : account;
+        setSavedAuth(finalAcc, json.token);
+        applyCloudData(json.data);
+        persistCurrentStateToCache(finalAcc);
+        document.getElementById('login-passcode').value = '';
         document.getElementById('lock-overlay').classList.add('hidden');
         showToast('🔓 歡迎 ' + (state.user ? state.user.name : '') + '！');
-      } else {
-        errEl.textContent = window.__lastAuthError || '❌ 帳號或密碼錯誤，請重新確認';
+      } catch (err) {
+        btn.disabled = false; btn.textContent = '🔓 進入我的卡夾（Token 安全記住）';
+        errEl.textContent = '⚠️ 網路連線異常：' + err.message;
         errEl.classList.remove('hidden');
       }
     }
@@ -855,24 +1032,22 @@
       btn.disabled = true; btn.textContent = '正在建立你的專屬雲端卡夾...';
       try {
         const res = await fetch(API_URL, {
-          method: 'POST',
-          credentials: 'omit',
-          redirect: 'follow',
+          method: 'POST', credentials: 'omit', redirect: 'follow',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify({ action: 'registerUser', account, password, inviteCode })
         });
         const json = await res.json();
         btn.disabled = false; btn.textContent = '✨ 一秒開通我的獨立卡夾';
-        if (!json.ok) {
+        if (!json.ok || !json.token) {
           errEl.textContent = '❌ ' + (json.error || '註冊失敗');
           errEl.classList.remove('hidden');
           return;
         }
-        setSavedAuth(account, password);
+        setSavedAuth(account, json.token);
         applyCloudData(json.data);
-        persistCurrentStateToCache(account, password);
+        persistCurrentStateToCache(account);
+        document.getElementById('signup-passcode').value = '';
         document.getElementById('lock-overlay').classList.add('hidden');
-        // 新朋友註冊完直接引導到「💳 我的信用卡」勾選自己的卡！
         switchTab('wallet');
         showToast('🎉 註冊成功！請勾選你手上持有的信用卡');
       } catch (err) {
@@ -884,7 +1059,8 @@
 
     function applyCloudData(data) {
       state.user = data.user || null;
-      state.currentMonth = data.currentMonth || '2026-12';
+      state.currentMonth = data.currentMonth || getTaipeiYearMonth();
+      state.validUntil = data.validUntil || '2026-12-31';
       state.cards = data.cards || [];
       state.myWallet = data.myWallet || {};
       state.savedStores = data.savedStores || [];
@@ -893,10 +1069,13 @@
       state.claimedPerks = data.claimedPerks || [];
       state.adminData = data.adminData || null;
       document.getElementById('last-updated-text').textContent = data.lastUpdated || '最新';
+      document.getElementById('valid-until-text').textContent = state.validUntil.replace(/-/g, '/');
+
+      renderExpiryAlert();
 
       const pill = document.getElementById('user-pill');
       if (state.user && state.user.name) {
-        pill.textContent = '👤 ' + state.user.name + ' 🔑';
+        pill.textContent = '👤 ' + state.user.name;
         pill.classList.remove('hidden');
       } else {
         pill.classList.add('hidden');
@@ -920,15 +1099,34 @@
       renderAll();
     }
 
-    function persistCurrentStateToCache(explicitAcc, explicitKey) {
+    function renderExpiryAlert() {
+      const el = document.getElementById('expiry-alert-banner');
+      if (!el || !state.validUntil) return;
+      const todayStr = getTaipeiDateStr();
+      const todayMs = Date.parse(todayStr + 'T00:00:00Z');
+      const validMs = Date.parse(state.validUntil + 'T00:00:00Z');
+      if (isNaN(todayMs) || isNaN(validMs)) { el.classList.add('hidden'); return; }
+      const diffDays = Math.ceil((validMs - todayMs) / 86400000);
+      if (diffDays < 0) {
+        el.className = 'rounded-xl border border-rose-300 bg-rose-50 text-rose-950 px-3 py-2 text-xs font-bold';
+        el.textContent = `⚠️ 本期銀行權益適用期限（${state.validUntil}）已到期，過期規則已自動移出首選排行，待最新權益同步！`;
+      } else if (diffDays <= 14) {
+        el.className = 'rounded-xl border border-amber-300 bg-amber-50 text-amber-950 px-3 py-2 text-xs font-semibold';
+        el.textContent = `⏰ 權益到期提醒：多數銀行 2026 下半年權益適用至 ${state.validUntil}（剩餘 ${diffDays} 天），跨年後系統將自動同步 2027 新權益！`;
+      } else {
+        el.classList.add('hidden');
+      }
+    }
+
+    function persistCurrentStateToCache(explicitAcc) {
       const auth = getSavedAuth();
       const acc = explicitAcc !== undefined ? explicitAcc : auth.account;
-      const key = explicitKey !== undefined ? explicitKey : auth.key;
-      if (!key) return;
+      if (!auth.token) return;
       try {
-        localStorage.setItem(getCacheKey(acc, key), JSON.stringify({
+        localStorage.setItem(getCacheKey(acc), JSON.stringify({
           user: state.user,
           currentMonth: state.currentMonth,
+          validUntil: state.validUntil,
           cards: state.cards,
           myWallet: state.myWallet,
           savedStores: state.savedStores,
@@ -942,44 +1140,44 @@
       } catch (e) {}
     }
 
-    async function refreshFromCloud(manual, overrideAuth) {
-      const auth = overrideAuth || getSavedAuth();
-      if (!auth.key) { document.getElementById('lock-overlay').classList.remove('hidden'); return false; }
+    async function refreshFromCloud(manual) {
+      const auth = getSavedAuth();
+      if (!auth.token) { document.getElementById('lock-overlay').classList.remove('hidden'); return false; }
       const badge = document.getElementById('sync-badge');
       badge.textContent = '🔄';
       try {
-        const url = API_URL + '?api=1&account=' + encodeURIComponent(auth.account || '') + '&key=' + encodeURIComponent(auth.key) + '&t=' + Date.now();
-        const res = await fetch(url, { method: 'GET', credentials: 'omit', redirect: 'follow' });
+        const res = await fetch(API_URL, {
+          method: 'POST', credentials: 'omit', redirect: 'follow',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'getAppData', token: auth.token })
+        });
         const json = await res.json();
         if (json.unauthorized) {
-          window.__lastAuthError = '❌ ' + (json.error || '帳號或密碼錯誤');
-          if (!overrideAuth) lockApp();
+          lockApp(true);
+          showToast('🔒 登入憑證已失效，請重新登入');
           return false;
         }
         if (!json.ok) throw new Error(json.error || 'API 回傳錯誤');
         applyCloudData(json.data);
-        persistCurrentStateToCache(auth.account, auth.key);
+        persistCurrentStateToCache(auth.account);
         badge.textContent = '☁️';
         if (manual) showToast('✅ 已與 Google 試算表同步最新資料！');
         return true;
       } catch (err) {
         badge.textContent = '⚠️';
-        window.__lastAuthError = '⚠️ 連線異常：' + err.message;
-        if (!overrideAuth && state.cards.length > 0) showToast('⚠️ 離線中，顯示本機快取');
+        if (state.cards.length > 0) showToast('⚠️ 離線中，顯示本機快取');
         return false;
       }
     }
 
     async function postCloudAction(payload, successMsg) {
       const auth = getSavedAuth();
-      if (!auth.key) { lockApp(); return null; }
+      if (!auth.token) { lockApp(); return null; }
       try {
         const res = await fetch(API_URL, {
-          method: 'POST',
-          credentials: 'omit',
-          redirect: 'follow',
+          method: 'POST', credentials: 'omit', redirect: 'follow',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ ...payload, account: auth.account, key: auth.key })
+          body: JSON.stringify({ ...payload, token: auth.token })
         });
         const json = await res.json();
         if (json.unauthorized) { lockApp(); return null; }
@@ -994,15 +1192,17 @@
     }
 
     function initApp() {
+      // 立即清除舊版明碼密碼殘留
+      try { localStorage.removeItem(LEGACY_PASS_KEY); localStorage.removeItem(LEGACY_ACC_KEY); } catch (e) {}
       const auth = getSavedAuth();
-      if (!auth.key) {
+      if (!auth.token) {
         document.getElementById('lock-overlay').classList.remove('hidden');
         document.getElementById('loading-overlay').classList.add('hidden');
         return;
       }
       document.getElementById('lock-overlay').classList.add('hidden');
       try {
-        const cached = localStorage.getItem(getCacheKey(auth.account, auth.key));
+        const cached = localStorage.getItem(getCacheKey(auth.account));
         if (cached) applyCloudData(JSON.parse(cached));
         else document.getElementById('loading-overlay').classList.remove('hidden');
       } catch (e) {
@@ -1022,13 +1222,11 @@
     async function confirmChangeMyPass() {
       const np = document.getElementById('input-new-pass').value.trim();
       if (np.length < 4) { showToast('新密碼至少需 4 碼'); return; }
-      const ok = await postCloudAction({ action: 'changeMyPassword', newPassword: np });
-      if (ok) {
-        const auth = getSavedAuth();
-        setSavedAuth(auth.account, np);
-        persistCurrentStateToCache(auth.account, np);
+      const res = await postCloudAction({ action: 'changeMyPassword', newPassword: np });
+      if (res) {
+        if (res.token) setSavedAuth(getSavedAuth().account, res.token);
         closeChangePassModal();
-        showToast('✅ 密碼已更新，本裝置已自動同步記住！');
+        showToast('✅ 密碼已更新（雜湊加密），Token 已自動換新！');
       }
     }
 
@@ -1062,8 +1260,8 @@
       box.className = 'absolute left-0 right-0 top-full mt-1 z-40 rounded-xl border shadow-xl max-h-60 overflow-y-auto divide-y ' +
         (state.darkMode ? 'border-slate-700 bg-slate-900 divide-slate-800 text-slate-100' : 'border-slate-200 bg-white divide-slate-100 text-slate-900');
       box.innerHTML = matches.map(m => `
-        <button type="button" onclick="selectSuggestion('${m.name.replace(/'/g, "\\'")}')" class="w-full px-3.5 py-2.5 text-left flex items-center justify-between gap-2 text-xs font-semibold ${state.darkMode ? 'hover:bg-slate-800' : 'hover:bg-blue-50'}">
-          <span class="truncate">🏪 ${m.name}</span>
+        <button type="button" onclick="selectSuggestion('${escJs(m.name)}')" class="w-full px-3.5 py-2.5 text-left flex items-center justify-between gap-2 text-xs font-semibold ${state.darkMode ? 'hover:bg-slate-800' : 'hover:bg-blue-50'}">
+          <span class="truncate">🏪 ${escHtml(m.name)}</span>
           <span class="shrink-0 px-2 py-0.5 rounded-full text-xs ${m.isSaved ? 'bg-emerald-100 text-emerald-800' : 'bg-blue-100 text-blue-700'}">${m.isSaved ? '我的愛店' : m.cardCount + ' 張卡'}</span>
         </button>`).join('');
       box.classList.remove('hidden');
@@ -1074,6 +1272,9 @@
       const box = document.getElementById('autocomplete-box');
       const inp = document.getElementById('input-query');
       if (box && inp && !box.contains(e.target) && e.target !== inp) box.classList.add('hidden');
+      const menu = document.getElementById('mobile-more-menu');
+      const mBtn = document.getElementById('btn-mobile-more');
+      if (menu && mBtn && !menu.contains(e.target) && e.target !== mBtn) menu.classList.add('hidden');
     });
 
     // ==================== 深色模式全分頁同步 ====================
@@ -1104,6 +1305,19 @@
     }
 
     // ==================== 互動事件 ====================
+    function syncAutoFxFeeDefault() {
+      const terms = expandQueryAliases(state.query);
+      const isOs = state.category === 'japan' || (terms.length > 0 && OVERSEAS_KEYWORDS.some(ok => terms.some(t => t.includes(ok))));
+      if (isOs && !state.fxFeeUserTouched) {
+        state.deductFxFee = true;
+      } else if (!isOs) {
+        state.fxFeeUserTouched = false;
+        state.deductFxFee = false;
+      }
+      const chk = document.getElementById('chk-fx-fee');
+      if (chk) chk.checked = state.deductFxFee;
+    }
+
     function switchTab(tab) {
       state.activeTab = tab;
       ['search', 'perks', 'wallet', 'stores', 'admin'].forEach(t => {
@@ -1121,6 +1335,7 @@
     function handleQueryInput(val) {
       state.query = val.trim(); state.fallbackCat = null;
       document.getElementById('btn-clear-query').classList.toggle('hidden', !state.query);
+      syncAutoFxFeeDefault();
       renderAutocomplete(state.query); renderSearchResults();
     }
     function clearQuery() {
@@ -1128,6 +1343,7 @@
       document.getElementById('input-query').value = '';
       document.getElementById('btn-clear-query').classList.add('hidden');
       document.getElementById('autocomplete-box').classList.add('hidden');
+      syncAutoFxFeeDefault();
       renderSearchResults();
     }
     function quickSearch(kw) {
@@ -1135,10 +1351,14 @@
       document.getElementById('input-query').value = kw;
       document.getElementById('btn-clear-query').classList.remove('hidden');
       document.getElementById('autocomplete-box').classList.add('hidden');
+      syncAutoFxFeeDefault();
       renderCategories(); renderSearchResults();
     }
     function handleAmountInput(val) {
-      const n = parseFloat(val);
+      const raw = String(val || '').trim();
+      const n = parseFloat(raw);
+      const isInvalid = raw !== '' && (isNaN(n) || n <= 0);
+      document.getElementById('amount-error-msg').classList.toggle('hidden', !isInvalid);
       state.amount = (!isNaN(n) && n > 0) ? n : 0;
       document.getElementById('installment-warning').classList.toggle('hidden', state.amount < 3000);
       renderAmountChips(); renderSearchResults();
@@ -1146,21 +1366,26 @@
     function setAmount(n) {
       state.amount = n;
       document.getElementById('input-amount').value = n;
+      document.getElementById('amount-error-msg').classList.add('hidden');
       document.getElementById('installment-warning').classList.toggle('hidden', n < 3000);
       renderAmountChips(); renderSearchResults();
     }
-    function setCategory(catId) { state.category = catId; state.fallbackCat = null; renderCategories(); renderSearchResults(); }
+    function setCategory(catId) {
+      state.category = catId; state.fallbackCat = null;
+      syncAutoFxFeeDefault();
+      renderCategories(); renderSearchResults();
+    }
     function setScope(sc) { state.scope = sc; renderFilterButtons(); renderSearchResults(); }
     function setTierMode(tm) { state.tierMode = tm; renderFilterButtons(); renderSearchResults(); }
     function toggleNoHassle(c) { state.noHassle = c; renderSearchResults(); }
-    function toggleFxFee(c) { state.deductFxFee = c; renderSearchResults(); }
+    function toggleFxFee(c) { state.fxFeeUserTouched = true; state.deductFxFee = c; renderSearchResults(); }
     function applyFallback(catId) { state.fallbackCat = catId; renderFallbackButtons(catId); renderSearchResults(); }
     function showToast(msg) {
       const t = document.getElementById('toast'); t.textContent = msg; t.classList.remove('hidden');
       clearTimeout(window.__toastTimer); window.__toastTimer = setTimeout(() => t.classList.add('hidden'), 2600);
     }
 
-    // ==================== 核心回饋精算（含各卡等級、本月已刷扣除、海外 1.5% 手續費、精準切換期限防呆） ====================
+    // ==================== 核心回饋精算與實體卡/Apple Pay 精準警示 ====================
     function getActiveTierId(cardId) {
       const cfg = CARD_TIER_CONFIG[cardId];
       if (!cfg) return '';
@@ -1170,45 +1395,112 @@
       return cfg.defaultTier;
     }
 
+    function getTierShortLabel(cardId, tierId) {
+      const cfg = CARD_TIER_CONFIG[cardId];
+      if (!cfg) return '';
+      const opt = cfg.options.find(o => o.id === tierId);
+      return opt ? (opt.short || opt.label) : '';
+    }
+
     function getPaymentGuardBadge(card, rule) {
-      const txt = (rule.switchPlan + ' ' + rule.channelNote).toLowerCase();
-      if (card.id === 'sinopac-daway' && txt.includes('line pay')) {
-        return { text: '📱 必用 LINE Pay 結帳（刷實體卡僅 0.5%！）', cls: 'bg-emerald-600 text-white font-extrabold' };
+      if (rule.payExcludeAlert) {
+        return { text: rule.payExcludeAlert, cls: 'bg-rose-600 text-white font-extrabold' };
       }
-      if (txt.includes('避開第三方') || card.id === 'hsbc-liveplus' || card.id === 'dbs-aov') {
-        return { text: '💳 請刷實體卡／Apple Pay（綁 LINE Pay 無加碼）', cls: 'bg-amber-600 text-white font-extrabold' };
+      if (rule.eeaAlert) {
+        return { text: rule.eeaAlert, cls: 'bg-rose-600 text-white font-extrabold' };
+      }
+      const txt = (rule.switchPlan + ' ' + rule.channelNote).toLowerCase();
+      if (card.id === 'sinopac-daway') {
+        if (rule.cats.length === 1 && rule.cats[0] === 'japan') {
+          return { text: '✈️ 海外實體/LINE Pay｜歐盟英國實體 0%', cls: 'bg-sky-600 text-white font-extrabold' };
+        }
+        return { text: '📱 必用 LINE Pay（實體卡/Apple Pay 僅 0.5%）', cls: 'bg-emerald-600 text-white font-extrabold' };
+      }
+      if (card.id === 'hsbc-liveplus') {
+        return { text: '💳 建議刷實體卡最穩（Apple Pay 偶有失準；避開 LINE Pay）', cls: 'bg-amber-600 text-white font-extrabold' };
+      }
+      if (card.id === 'dbs-aov') {
+        return { text: '💳 實體卡／Apple Pay 皆可（避開 LINE Pay）', cls: 'bg-amber-600 text-white font-extrabold' };
+      }
+      if (card.id === 'sinopac-sport') {
+        return { text: '📱 必用 Apple Pay／GP 感應（實體卡僅 1%）', cls: 'bg-emerald-600 text-white font-extrabold' };
+      }
+      if (card.id === 'esun-ubear') {
+        return { text: '🌐 限網購或 LINE Pay／街口（實體店 Apple Pay 僅 1%）', cls: 'bg-sky-600 text-white font-extrabold' };
+      }
+      if (card.id === 'ubot-jiho') {
+        if (rule.cats.length === 1 && rule.cats[0] === 'japan') {
+          return { text: '📱 日本 4% 必用 Apple Pay (QUICPay) 感應', cls: 'bg-sky-600 text-white font-extrabold' };
+        }
+        return { text: '💳 國內日系餐飲 10% 現折限出示實體卡', cls: 'bg-amber-600 text-white font-extrabold' };
       }
       if (txt.includes('icash pay')) {
         return { text: '📱 必綁 icash Pay 單筆滿 $199', cls: 'bg-orange-600 text-white font-extrabold' };
       }
-      if (txt.includes('街口支付 app')) {
+      if (txt.includes('街口支付 app') || card.id === 'taishin-jkopay') {
         return { text: '📱 必用街口支付 App 掃碼', cls: 'bg-rose-600 text-white font-extrabold' };
       }
       if (card.id === 'esun-unicard') {
-        return { text: '📅 月底回溯結算：當月最後一天 23:59 前於玉山 Wallet 確認方案/特店即可', cls: 'bg-violet-600 text-white font-extrabold' };
+        return { text: '📅 月底前選方案｜百大特店 Apple Pay 同實體卡', cls: 'bg-violet-600 text-white font-extrabold' };
       }
       if (card.id === 'cathay-cube') {
-        return { text: '⏰ 每日結算：記得「消費當日 23:59 前」開 CUBE App 切對權益', cls: 'bg-indigo-600 text-white font-extrabold' };
+        return { text: '⏰ 消費當日 23:59 前切 CUBE 權益｜Apple Pay 通用', cls: 'bg-indigo-600 text-white font-extrabold' };
       }
       if (card.id === 'taishin-richart') {
-        return { text: '⏰ 每日結算：記得「消費當日 23:59 前」開 Richart Life 切對權益（每日限切1次）', cls: 'bg-indigo-600 text-white font-extrabold' };
+        return { text: '⏰ 當日 23:59 前切 Richart 權益（日限 1 次）', cls: 'bg-indigo-600 text-white font-extrabold' };
+      }
+      if (card.id === 'fubon-j' && rule.minSpend >= 1000) {
+        return { text: '⏰ 6% 需每季登錄＋單筆滿 $1,000（未滿 3%）', cls: 'bg-sky-600 text-white font-extrabold' };
       }
       return null;
     }
 
     function calcRuleReward(rule, amount, useNewTier, monthlySpent, applyFxFee) {
       const baseRate = rule.baseRate || 0;
-      const bonusRate = useNewTier ? (rule.newBonusRate ?? rule.oldBonusRate) : rule.oldBonusRate;
+      const fxDeductionRate = applyFxFee ? (rule.fxFeeRate ?? 1.5) : 0;
+      const alreadySpent = Math.max(0, monthlySpent || 0);
+      const belowMinSpend = rule.minSpend > 0 && amount > 0 && amount < rule.minSpend;
+
+      // P1-7 多層加碼池支援（例如 Live+ 3% 上限$29,600 ＋ 自扣1% 上限$20,000）
+      if (Array.isArray(rule.bonuses) && rule.bonuses.length > 0 && !useNewTier) {
+        const totalBonusRate = belowMinSpend ? 0 : rule.bonuses.reduce((s, b) => s + (b.rate || 0), 0);
+        const nominalRate = +(baseRate + totalBonusRate).toFixed(2);
+        const maxCap = Math.max(...rule.bonuses.map(b => b.capSpend || 0));
+        const remainingCap = maxCap > 0 ? Math.max(0, maxCap - alreadySpent) : Infinity;
+        const isAlreadyMaxed = maxCap > 0 && totalBonusRate > 0 && remainingCap <= 0;
+
+        if (amount <= 0) {
+          const eff = +((isAlreadyMaxed ? baseRate : nominalRate) - fxDeductionRate).toFixed(2);
+          return { nominalRate, effectiveRate: eff, reward: 0, isCapped: isAlreadyMaxed, isAlreadyMaxed, capSpend: maxCap, remainingCap, belowMinSpend };
+        }
+        const baseReward = amount * (baseRate / 100);
+        let bonusReward = 0;
+        let anyCapped = false;
+        if (!belowMinSpend) {
+          for (const b of rule.bonuses) {
+            const c = b.capSpend || 0;
+            const rem = c > 0 ? Math.max(0, c - alreadySpent) : Infinity;
+            const elig = c > 0 ? Math.min(amount, rem) : amount;
+            if (c > 0 && amount > rem) anyCapped = true;
+            bonusReward += elig * ((b.rate || 0) / 100);
+          }
+        }
+        const fxCost = amount * (fxDeductionRate / 100);
+        const totalReward = Math.round(baseReward + bonusReward - fxCost);
+        const effectiveRate = +((totalReward / amount) * 100).toFixed(2);
+        return { nominalRate, effectiveRate, reward: totalReward, isCapped: anyCapped, isAlreadyMaxed, capSpend: maxCap, remainingCap, belowMinSpend };
+      }
+
+      const rawBonusRate = useNewTier ? (rule.newBonusRate ?? rule.oldBonusRate) : rule.oldBonusRate;
+      const bonusRate = belowMinSpend ? 0 : rawBonusRate;
       const nominalRate = +(baseRate + bonusRate).toFixed(2);
       const capSpend = rule.bonusCapSpend || 0;
-      const alreadySpent = Math.max(0, monthlySpent || 0);
       const remainingCap = capSpend > 0 ? Math.max(0, capSpend - alreadySpent) : Infinity;
       const isAlreadyMaxed = capSpend > 0 && bonusRate > 0 && remainingCap <= 0;
-      const fxDeductionRate = applyFxFee ? 1.5 : 0;
 
       if (amount <= 0) {
         const eff = +((isAlreadyMaxed ? baseRate : nominalRate) - fxDeductionRate).toFixed(2);
-        return { nominalRate, effectiveRate: eff, reward: 0, isCapped: isAlreadyMaxed, isAlreadyMaxed, capSpend, remainingCap };
+        return { nominalRate, effectiveRate: eff, reward: 0, isCapped: isAlreadyMaxed, isAlreadyMaxed, capSpend, remainingCap, belowMinSpend };
       }
 
       const baseReward = amount * (baseRate / 100);
@@ -1219,25 +1511,94 @@
 
       const totalReward = Math.round(baseReward + bonusReward - fxCost);
       const effectiveRate = +((totalReward / amount) * 100).toFixed(2);
-      return { nominalRate, effectiveRate, reward: totalReward, isCapped, isAlreadyMaxed, capSpend, remainingCap };
+      return { nominalRate, effectiveRate, reward: totalReward, isCapped, isAlreadyMaxed, capSpend, remainingCap, belowMinSpend };
     }
 
     function evaluateCards() {
       const rawQ = state.query.trim();
+      const rawLower = rawQ.toLowerCase();
       const terms = expandQueryAliases(rawQ);
       const amt = state.amount;
+      const todayStr = getTaipeiDateStr();
 
-      // 偵測是否為「非一般消費（水電稅金保費診所）」
-      const nonGeneralHit = rawQ ? NON_GENERAL_KEYWORDS.find(k => rawQ.toLowerCase().includes(k)) : null;
+      // P0-2 限定收單偵測（如好市多 / Costco）
+      const exclusiveKey = terms.length
+        ? Object.keys(EXCLUSIVE_ACCEPTANCE).find(k => terms.some(t => t.includes(k.toLowerCase()) || k.toLowerCase().includes(t)))
+        : null;
+      const exclusiveHit = exclusiveKey ? { name: exclusiveKey, ...EXCLUSIVE_ACCEPTANCE[exclusiveKey] } : null;
 
-      // 偵測是否為「超商／全聯」場景（需排除僅靠一般 LINE Pay 卻無超商明文支援的卡）
+      // P0-1 / P0-3 非一般消費偵測（排除 iPASS MONEY 誤傷）
+      const isIpassMoney = rawLower.includes('ipass money') || rawLower.includes('ipassmoney');
+      const nonGeneralHit = (rawQ && !isIpassMoney)
+        ? NON_GENERAL_KEYWORDS.find(k => rawLower.includes(k))
+        : null;
+
+      // P0-6 組合查詢支付方式偵測（如「麥當勞 LINE Pay」）
+      const detectedPayMethods = [];
+      if (rawQ) {
+        for (const [pmKey, pmTerms] of Object.entries(PAY_METHOD_TERMS)) {
+          if (pmTerms.some(pt => rawLower.includes(pt) || cleanToken(rawQ).includes(cleanToken(pt)))) {
+            detectedPayMethods.push(pmKey);
+          }
+        }
+      }
+
+      // P0-8 超商／全聯場景偵測
       const isCvsOrPxSearch = state.category === 'mart' ||
         (terms.length > 0 && CVS_PX_KEYWORDS.some(ck => terms.some(t => t.includes(cleanToken(ck)) || ck.toLowerCase().includes(t))));
 
-      // 偵測是否為海外場景（顯示扣除 1.5% 海外手續費開關）
+      // P0-9 海外 & EEA/英國場景偵測
       const isOverseasContext = state.category === 'japan' ||
         (terms.length > 0 && OVERSEAS_KEYWORDS.some(ok => terms.some(t => t.includes(ok))));
+      const isEeaOrUk = terms.length > 0 &&
+        (EEA_KEYWORDS.some(ek => rawLower.includes(ek)) || UK_KEYWORDS.some(uk => rawLower.includes(uk)));
       const applyFxFee = isOverseasContext && state.deductFxFee;
+
+      // NCCC 小額支付場景偵測
+      const isNcccContext = terms.length > 0 && NCCC_KEYWORDS.some(nk => rawLower.includes(nk) || terms.some(t => t.includes(nk)));
+
+      // 若命中限定收單（好市多），僅保留對應聯名卡（若卡庫無則回傳空陣列）
+      if (exclusiveHit) {
+        const onlyCards = [];
+        for (const card of state.cards) {
+          if (card.id.includes('costco')) {
+            const w = state.myWallet[card.id] || { owned: false, myStatus: 'existing', monthlySpent: 0, myTier: '' };
+            if (state.scope === 'mine' && !w.owned) continue;
+            const r = card.rules[0];
+            if (!r) continue;
+            const useNewTier = state.tierMode === 'new' ? true : (w.owned ? w.myStatus === 'new' : false);
+            onlyCards.push({
+              card, owned: w.owned, myStatus: w.myStatus, monthlySpent: w.monthlySpent || 0, activeTier: '',
+              rule: r, primaryCalc: calcRuleReward(r, amt, useNewTier, w.monthlySpent || 0, false),
+              oldCalc: calcRuleReward(r, amt, false, 0, false), newCalc: calcRuleReward(r, amt, true, 0, false),
+              useNewTier, matchedKeywords: [exclusiveHit.name]
+            });
+          }
+        }
+        return { evaluated: onlyCards, isUnknownStore: false, activeFallbackCat: null, matchedSavedStore: null, nonGeneralHit: null, exclusiveHit, isCvsOrPxSearch: false, isOverseasContext: false, isEeaOrUk: false, isNcccContext: false, applyFxFee: false };
+      }
+
+      // P0-1 / P0-3 非一般消費：只允許明確標記 allowNonGeneral: true 的規則，否則回傳空陣列
+      if (nonGeneralHit) {
+        const allowList = [];
+        for (const card of state.cards) {
+          const w = state.myWallet[card.id] || { owned: false, myStatus: 'existing', monthlySpent: 0, myTier: '' };
+          if (state.scope === 'mine' && !w.owned) continue;
+          const useNewTier = state.tierMode === 'new' ? true : (w.owned ? w.myStatus === 'new' : false);
+          for (const r of card.rules) {
+            if (!r.allowNonGeneral) continue;
+            const mk = r.keywords.filter(k => textMatchesTerms(k, terms));
+            if (!mk.length) continue;
+            allowList.push({
+              card, owned: w.owned, myStatus: w.myStatus, monthlySpent: w.monthlySpent || 0, activeTier: '',
+              rule: r, primaryCalc: calcRuleReward(r, amt, useNewTier, w.monthlySpent || 0, false),
+              oldCalc: calcRuleReward(r, amt, false, 0, false), newCalc: calcRuleReward(r, amt, true, 0, false),
+              useNewTier, matchedKeywords: mk
+            });
+          }
+        }
+        return { evaluated: allowList, isUnknownStore: false, activeFallbackCat: null, matchedSavedStore: null, nonGeneralHit, exclusiveHit: null, isCvsOrPxSearch: false, isOverseasContext: false, isEeaOrUk: false, isNcccContext: false, applyFxFee: false };
+      }
 
       let matchedSavedStore = null;
       if (terms.length) {
@@ -1248,6 +1609,7 @@
       if (terms.length) {
         outer: for (const card of state.cards) {
           for (const r of card.rules) {
+            if (r.cats.length === 1 && r.cats[0] === 'japan' && !isOverseasContext) continue;
             if (textMatchesTerms(card.name, terms) || textMatchesTerms(card.bank, terms) || r.keywords.some(k => textMatchesTerms(k, terms))) {
               hasDirectHit = true; break outer;
             }
@@ -1255,7 +1617,7 @@
         }
       }
 
-      const isUnknownStore = Boolean(rawQ && !hasDirectHit && !matchedSavedStore && !nonGeneralHit);
+      const isUnknownStore = Boolean(rawQ && !hasDirectHit && !matchedSavedStore && !nonGeneralHit && !isOverseasContext);
       const activeFallbackCat = isUnknownStore ? (state.fallbackCat || 'restaurant') : null;
       const evaluated = [];
 
@@ -1266,16 +1628,27 @@
         const monthlySpent = w.owned ? (w.monthlySpent || 0) : 0;
         const tierCfg = CARD_TIER_CONFIG[card.id];
         const activeTier = getActiveTierId(card.id);
+        const hasGeneralRule = card.rules.some(rr => rr.cats.includes('general'));
 
         let best = null;
         for (const rawRule of card.rules) {
-          const r = tierCfg ? tierCfg.apply(rawRule, activeTier) : rawRule;
+          // P0-12 過期規則排除
+          const ruleValidUntil = rawRule.validUntil || state.validUntil;
+          if (ruleValidUntil && todayStr > ruleValidUntil) continue;
+
+          let r = tierCfg ? tierCfg.apply(rawRule, activeTier) : rawRule;
+
+          // P1-4 排除登錄/低消：略過該條規則，讓同卡其他規則（如 J 卡基本 3%）仍有機會命中
           if (state.noHassle && (r.needReg || r.minSpend > 0)) continue;
 
-          // 超商／全聯防踩雷過濾：若正在查超商/全聯，規則本身必須明確屬於 mart 或 keywords 明確含該超商/全聯
-          if (isCvsOrPxSearch && !r.cats.includes('mart')) {
-            const explicitCvs = r.keywords.some(k => CVS_PX_KEYWORDS.some(ck => k.toLowerCase().includes(ck)));
-            if (!explicitCvs) continue;
+          // P0-4 & P0-7 通則：僅屬海外(japan)的規則，只有在海外情境才可被命中
+          const isJapanOnlyRule = r.cats.length === 1 && r.cats[0] === 'japan';
+          if (isJapanOnlyRule && !isOverseasContext) continue;
+
+          // P0-8 嚴格超商／量販防呆：規則 keywords 必須明確含台灣超商或量販店名
+          if (isCvsOrPxSearch) {
+            const explicitMart = r.keywords.some(k => MART_EXPLICIT_STORES.some(ms => k.toLowerCase().includes(ms)));
+            if (!explicitMart) continue;
           }
 
           let match = false, matchedKeywords = [];
@@ -1286,11 +1659,40 @@
           } else if (terms.length) {
             matchedKeywords = r.keywords.filter(k => textMatchesTerms(k, terms));
             const cardHit = textMatchesTerms(card.name, terms) || textMatchesTerms(card.bank, terms);
-            match = (matchedKeywords.length > 0 || cardHit) && (state.category === 'all' || r.cats.includes(state.category));
+            const catOk = state.category === 'all' || r.cats.includes(state.category);
+            if (matchedKeywords.length > 0 && catOk) {
+              match = true;
+            } else if (cardHit && catOk) {
+              // P0-5 卡名命中只能套用 general 保底規則；若無 general 規則則降級為 baseRate
+              if (r.cats.includes('general')) {
+                match = true;
+              } else if (!hasGeneralRule) {
+                r = { ...r, oldBonusRate: 0, newBonusRate: 0, bonusCapSpend: 0, bonuses: null, switchPlan: '基本一般消費回饋（非指定特店）' };
+                match = true;
+              }
+            } else if (isOverseasContext && r.cats.includes('japan') && catOk) {
+              // 海外國家查詢時，允許通用海外實體規則參與比價（但不讓僅限特定國家餐飲的規則混入）
+              const isGenericOverseas = r.keywords.some(k => ['海外實體', '海外消費', '外幣', '歐美', '海外'].includes(k));
+              if (isGenericOverseas && card.id !== 'hsbc-liveplus') match = true;
+            }
           } else {
             match = state.category === 'all' ? true : r.cats.includes(state.category);
           }
           if (!match) continue;
+
+          // P0-6 組合查詢排除支付方式（如「麥當勞 LINE Pay」降級 dbs-aov / hsbc-liveplus 至 baseRate）
+          if (detectedPayMethods.includes('linepay')) {
+            const excludesLp = EXCLUDE_LINEPAY_CARDS.has(card.id) || (r.excludePay && r.excludePay.includes('linepay')) || (r.channelNote + ' ' + r.switchPlan).includes('避開第三方');
+            if (excludesLp) {
+              r = { ...r, oldBonusRate: 0, newBonusRate: 0, bonusCapSpend: 0, bonuses: null, payExcludeAlert: '⚠️ 綁 LINE Pay 無加碼（僅基本回饋）' };
+            }
+          }
+
+          // P0-9 歐盟(EEA)／英國實體排除
+          if (isEeaOrUk && (EXCLUDE_EEA_CARDS.has(card.id) || r.excludeEEA)) {
+            if (!textMatchesTerms(card.name, terms)) continue;
+            r = { ...r, baseRate: 0, oldBonusRate: 0, newBonusRate: 0, bonusCapSpend: 0, bonuses: null, eeaAlert: '⚠️ 歐盟/英國實體刷卡無回饋（0%）' };
+          }
 
           const primaryCalc = calcRuleReward(r, amt, useNewTier, monthlySpent, applyFxFee);
           const oldCalc = calcRuleReward(r, amt, false, 0, false);
@@ -1304,14 +1706,15 @@
       }
 
       evaluated.sort((a, b) => (amt > 0 && b.primaryCalc.reward !== a.primaryCalc.reward) ? b.primaryCalc.reward - a.primaryCalc.reward : b.primaryCalc.effectiveRate - a.primaryCalc.effectiveRate);
-      return { evaluated, isUnknownStore, activeFallbackCat, matchedSavedStore, nonGeneralHit, isCvsOrPxSearch, isOverseasContext, applyFxFee };
+      return { evaluated, isUnknownStore, activeFallbackCat, matchedSavedStore, nonGeneralHit, exclusiveHit, isCvsOrPxSearch, isOverseasContext, isEeaOrUk, isNcccContext, applyFxFee };
     }
 
     // ==================== UI 渲染 ====================
     function countMyUnclaimedPerks() {
+      const todayStr = getTaipeiDateStr();
       return state.perks.filter(p => {
-        const isClaimed = state.claimedPerks.includes(p.id);
-        if (isClaimed) return false;
+        if (p.deadline && p.deadline < todayStr) return false;
+        if (state.claimedPerks.includes(p.id)) return false;
         return p.cardIds.some(cid => cid === 'ALL' || (state.myWallet[cid] && state.myWallet[cid].owned));
       }).length;
     }
@@ -1342,7 +1745,7 @@
     function renderAmountChips() {
       document.querySelectorAll('.amt-chip').forEach(btn => {
         const val = parseInt(btn.textContent.replace(/[^0-9]/g, ''), 10);
-        btn.className = 'amt-chip px-2.5 py-1 rounded-lg text-xs shrink-0 ' + (val === state.amount ? 'bg-blue-600 text-white font-bold' : (state.darkMode ? 'bg-slate-800 text-slate-300' : 'bg-slate-100 text-slate-700 font-semibold'));
+        btn.className = 'amt-chip px-2 py-1 rounded-lg text-xs ' + (val === state.amount ? 'bg-blue-600 text-white font-bold' : (state.darkMode ? 'bg-slate-800 text-slate-300' : 'bg-slate-100 text-slate-700 font-semibold'));
       });
     }
 
@@ -1350,7 +1753,7 @@
       document.getElementById('category-strip').innerHTML = CATEGORIES.map(c => {
         const active = state.category === c.id;
         const cls = active ? 'bg-blue-600 text-white border-blue-600 shadow-sm' : (state.darkMode ? 'bg-slate-900 text-slate-300 border-slate-800' : 'bg-white text-slate-700 border-slate-200');
-        return `<button onclick="setCategory('${c.id}')" class="px-3.5 py-2 rounded-full border text-xs font-bold shrink-0 ${cls}">${c.label}</button>`;
+        return `<button onclick="setCategory('${c.id}')" class="px-3 py-1.5 rounded-full border text-xs font-bold shrink-0 ${cls}">${c.label}</button>`;
       }).join('');
     }
 
@@ -1367,36 +1770,81 @@
         const el = document.getElementById('fb-' + cat);
         if (!el) return;
         const isAct = activeCat === cat;
-        el.className = 'fallback-btn p-2.5 rounded-xl border text-left shadow-sm ' + (isAct ? 'bg-amber-600 text-white border-amber-700 ring-2 ring-amber-400' : 'bg-white text-slate-900 border-amber-200');
-        el.querySelectorAll('div')[1].className = 'text-xs mt-0.5 ' + (isAct ? 'text-amber-100' : 'text-slate-500');
+        el.className = 'fallback-btn p-2 rounded-xl border text-left shadow-sm ' + (isAct ? 'bg-amber-600 text-white border-amber-700 ring-2 ring-amber-400' : 'bg-white text-slate-900 border-amber-200');
+        el.querySelectorAll('div')[1].className = 'text-[11px] mt-0.5 ' + (isAct ? 'text-amber-100' : 'text-slate-500');
       });
     }
 
+    function renderRelatedPerks(terms) {
+      const box = document.getElementById('related-perks-box');
+      if (!box) return;
+      if (!terms.length || !state.perks.length) { box.classList.add('hidden'); return; }
+      const todayStr = getTaipeiDateStr();
+      const matched = state.perks.filter(p => {
+        if (p.deadline && p.deadline < todayStr) return false;
+        const hay = [p.title, p.summary, p.bank, ...(p.keywords || [])].join(' ');
+        return textMatchesTerms(hay, terms);
+      }).slice(0, 3);
+      if (!matched.length) { box.classList.add('hidden'); return; }
+      box.classList.remove('hidden');
+      box.innerHTML = `
+        <div class="flex items-center justify-between">
+          <div class="text-xs font-extrabold text-purple-800">🎁 搜尋「${escHtml(state.query)}」相關可領優惠（${matched.length} 項）</div>
+          <button onclick="switchTab('perks')" class="text-xs font-bold text-purple-600 underline">看全部領優惠 →</button>
+        </div>
+        <div class="space-y-1.5">
+          ${matched.map(p => `
+            <div class="flex items-center justify-between gap-2 p-2 rounded-xl ${state.darkMode ? 'bg-slate-800' : 'bg-purple-50/70'} text-xs">
+              <div class="min-w-0">
+                <div class="font-extrabold truncate">${escHtml(p.title)}</div>
+                <div class="text-[11px] text-slate-500 truncate">${escHtml(p.summary)}</div>
+              </div>
+              ${p.url ? `<a href="${escHtml(p.url)}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg bg-purple-600 text-white font-bold shrink-0">領取 ↗</a>` : ''}
+            </div>`).join('')}
+        </div>`;
+    }
+
     function renderSearchResults() {
-      const { evaluated, isUnknownStore, activeFallbackCat, matchedSavedStore, nonGeneralHit, isCvsOrPxSearch, isOverseasContext, applyFxFee } = evaluateCards();
+      const { evaluated, isUnknownStore, activeFallbackCat, matchedSavedStore, nonGeneralHit, exclusiveHit, isCvsOrPxSearch, isOverseasContext, isEeaOrUk, isNcccContext, applyFxFee } = evaluateCards();
 
-      // 海外 1.5% 手續費切換顯示
       document.getElementById('fx-fee-toggle-wrap').classList.toggle('hidden', !isOverseasContext);
+      const chkFx = document.getElementById('chk-fx-fee');
+      if (chkFx) chkFx.checked = state.deductFxFee;
 
-      // 非一般消費警示
-      document.getElementById('non-general-banner').classList.toggle('hidden', !nonGeneralHit);
-      if (nonGeneralHit) document.getElementById('non-general-kw').textContent = state.query;
+      // 限定收單橫幅（好市多）
+      const exEl = document.getElementById('exclusive-banner');
+      exEl.classList.toggle('hidden', !exclusiveHit);
+      if (exclusiveHit) {
+        document.getElementById('exclusive-title').textContent = `🛑 限定收單通路：「${exclusiveHit.name}」僅收【${exclusiveHit.onlyCard}】`;
+        document.getElementById('exclusive-note').textContent = exclusiveHit.note;
+      }
 
-      // 超商／全聯防踩雷提示
+      // 非一般消費警示（含情境建議）
+      const ngEl = document.getElementById('non-general-banner');
+      ngEl.classList.toggle('hidden', !nonGeneralHit);
+      if (nonGeneralHit) {
+        document.getElementById('non-general-kw').textContent = state.query;
+        const adv = NON_GENERAL_ADVICE.find(a => a.keys.includes(nonGeneralHit));
+        document.getElementById('non-general-advice').innerHTML = adv
+          ? adv.text
+          : '💡 <strong>省錢繞道建議：</strong>此項目屬銀行非一般消費（0%），建議確認超商行動支付代收活動或帳戶扣繳。';
+      }
+
       document.getElementById('cvs-guard-banner').classList.toggle('hidden', !isCvsOrPxSearch);
+      document.getElementById('eea-guard-banner').classList.toggle('hidden', !isEeaOrUk);
+      document.getElementById('nccc-guard-banner').classList.toggle('hidden', !isNcccContext);
 
-      // 未知店家備援
       document.getElementById('unknown-store-banner').classList.toggle('hidden', !isUnknownStore);
       if (isUnknownStore) { document.getElementById('unknown-store-name').textContent = state.query; renderFallbackButtons(activeFallbackCat); }
 
-      // 愛店配對
+      // P1-10 XSS 安全修復：escHtml 跳脫愛店名稱
       document.getElementById('saved-store-matched').classList.toggle('hidden', !matchedSavedStore);
       if (matchedSavedStore) {
-        const noteTip = matchedSavedStore.patrolNote ? `（${matchedSavedStore.patrolNote}）` : '';
-        document.getElementById('saved-store-matched-text').innerHTML = `📌 已配對你的愛店「<strong>${matchedSavedStore.name}</strong>」→ 套用【${CAT_LABELS[matchedSavedStore.cat]}】${noteTip}`;
+        const noteTip = matchedSavedStore.patrolNote ? `（${escHtml(matchedSavedStore.patrolNote)}）` : '';
+        document.getElementById('saved-store-matched-text').innerHTML = `📌 已配對你的愛店「<strong>${escHtml(matchedSavedStore.name)}</strong>」→ 套用【${escHtml(CAT_LABELS[matchedSavedStore.cat] || matchedSavedStore.cat)}】${noteTip}`;
       }
 
-      // 💡 雙卡拆單多賺神技試算
+      // P1-11 雙卡拆單多賺神技（同時考慮第二張卡的剩餘額度）
       const splitBanner = document.getElementById('split-strategy-banner');
       splitBanner.classList.add('hidden');
       if (state.amount > 0 && evaluated.length >= 2) {
@@ -1405,15 +1853,19 @@
           const part1 = first.primaryCalc.remainingCap;
           const part2 = state.amount - part1;
           const r1 = calcRuleReward(first.rule, part1, first.useNewTier, first.monthlySpent, applyFxFee).reward;
-          const r2 = calcRuleReward(second.rule, part2, second.useNewTier, second.monthlySpent, applyFxFee).reward;
-          const splitTotal = r1 + r2;
+          const c2 = calcRuleReward(second.rule, part2, second.useNewTier, second.monthlySpent, applyFxFee);
+          const splitTotal = r1 + c2.reward;
           const gain = splitTotal - first.primaryCalc.reward;
           if (gain >= 5) {
-            splitBanner.innerHTML = `💡 <strong>雙卡拆單多賺神技：</strong>若可分兩筆結帳，前 <strong>$${part1.toLocaleString()}</strong> 刷【${first.card.name}】(拿$${r1}) ＋ 剩餘 <strong>$${part2.toLocaleString()}</strong> 刷【${second.card.name}】(拿$${r2})，合計實拿 <strong>$${splitTotal.toLocaleString()}</strong>（比單刷一張<strong>多賺 +$${gain}</strong>）！`;
+            const cap2Note = c2.isCapped ? `（提醒：第二張亦達上限 $${c2.remainingCap.toLocaleString()}）` : '';
+            splitBanner.innerHTML = `💡 <strong>雙卡拆單多賺：</strong>前 <strong>$${part1.toLocaleString()}</strong> 刷【${escHtml(first.card.name)}】(拿$${r1}) ＋ 剩餘 <strong>$${part2.toLocaleString()}</strong> 刷【${escHtml(second.card.name)}】(拿$${c2.reward})，合計 <strong>$${splitTotal.toLocaleString()}</strong>（多賺 +$${gain}）${cap2Note}`;
             splitBanner.classList.remove('hidden');
           }
         }
       }
+
+      const terms = expandQueryAliases(state.query);
+      renderRelatedPerks(terms);
 
       document.getElementById('result-summary').textContent =
         `${state.scope === 'mine' ? '我手上的卡片' : '全部卡庫'} · ${isUnknownStore ? '備援：' + CAT_LABELS[activeFallbackCat] : (state.query ? '搜尋「' + state.query + '」' : CAT_LABELS[state.category])}（共 ${evaluated.length} 張）`;
@@ -1421,19 +1873,27 @@
       const listEl = document.getElementById('results-list');
       if (evaluated.length === 0) {
         const ownedTotal = Object.values(state.myWallet).filter(v => v.owned).length;
-        const emptyTitle = ownedTotal === 0
-          ? `👋 歡迎${state.user ? '【' + state.user.name + '】' : ''}！你的專屬卡夾目前還是空的`
-          : '目前勾選的「我的信用卡」在此條件下沒有對應高回饋卡';
-        const emptySub = ownedTotal === 0
-          ? '請點下方「💳 設定我的信用卡」把你手上的卡打勾，就會自動存進你的專屬雲端卡夾！'
-          : '你可以點「🌐 看全部卡庫」比較哪張神卡回饋最高！';
+        let emptyTitle, emptySub;
+        if (exclusiveHit || nonGeneralHit) {
+          emptyTitle = exclusiveHit ? `目前卡庫尚未收錄【${exclusiveHit.onlyCard}】` : '此消費屬非一般消費，無一般高回饋卡推薦';
+          emptySub = '請參考上方提示與繞道建議，避免誤刷 0% 回饋卡片！';
+        } else if (state.scope === 'all') {
+          emptyTitle = '目前全部卡庫在此篩選條件下沒有符合的卡片';
+          emptySub = '可嘗試取消「排除登錄/低消」或更換關鍵字搜尋。';
+        } else if (ownedTotal === 0) {
+          emptyTitle = `👋 歡迎${state.user ? '【' + escHtml(state.user.name) + '】' : ''}！你的專屬卡夾目前還是空的`;
+          emptySub = '請點下方「💳 設定我的信用卡」把你手上的卡打勾，就會自動存進雲端卡夾！';
+        } else {
+          emptyTitle = '目前勾選的「我的信用卡」在此條件下沒有對應高回饋卡';
+          emptySub = '你可以點「🌐 看全部卡庫」比較哪張神卡回饋最高！';
+        }
         listEl.innerHTML = `<div class="col-span-full rounded-2xl border border-dashed ${state.darkMode ? 'border-slate-700 bg-slate-900' : 'border-slate-300 bg-white'} p-6 text-center space-y-3"><div class="text-sm font-extrabold">${emptyTitle}</div><div class="text-xs text-slate-400">${emptySub}</div><div class="flex justify-center gap-2"><button onclick="switchTab('wallet')" class="px-4 py-2 rounded-xl bg-blue-600 text-white text-xs font-bold">💳 設定我的信用卡</button><button onclick="setScope('all')" class="px-4 py-2 rounded-xl border border-slate-400 text-xs font-bold">🌐 先看全部卡庫</button></div></div>`;
         return;
       }
 
       const secondBest = evaluated[1] || null;
-      const terms = expandQueryAliases(state.query);
 
+      // ==================== P2-1 / P2-2 行動版瘦身卡片（收合高度 <= 160px） ====================
       listEl.innerHTML = evaluated.map((item, idx) => {
         const { card, owned, myStatus, monthlySpent, activeTier, rule, primaryCalc, oldCalc, newCalc, useNewTier, matchedKeywords } = item;
         const isTop = idx === 0, isExpanded = state.expandedCardId === card.id;
@@ -1442,122 +1902,128 @@
           : (isTop ? 'bg-white border-2 border-blue-600 shadow-md' : 'bg-white border border-slate-200 shadow-sm');
 
         const guardBadge = getPaymentGuardBadge(card, rule);
-        const guardHtml = guardBadge ? `<div class="mt-2"><span class="inline-block px-2.5 py-1 rounded-lg text-xs leading-snug ${guardBadge.cls}">${guardBadge.text}</span></div>` : '';
+        const guardHtml = guardBadge
+          ? `<div class="mt-1.5"><span class="inline-block max-w-full truncate px-2 py-0.5 rounded-md text-[11px] leading-snug ${guardBadge.cls}">${escHtml(guardBadge.text)}</span></div>`
+          : '';
 
         const tierCfg = CARD_TIER_CONFIG[card.id];
-        const tierSelectorHtml = tierCfg ? `
-          <div onclick="event.stopPropagation()" class="mt-2 p-2 rounded-xl ${state.darkMode ? 'bg-slate-800/90 border border-slate-700' : 'bg-indigo-50/70 border border-indigo-200'} space-y-1 cursor-default">
-            <div class="flex flex-wrap items-center justify-between gap-1.5 text-xs">
-              <span class="font-extrabold ${state.darkMode ? 'text-indigo-300' : 'text-indigo-950'}">🎖️ ${tierCfg.label}：</span>
-              <select onchange="setCardMyTier('${card.id}', this.value)" class="flex-1 sm:flex-initial max-w-full px-2 py-1 rounded-lg border ${state.darkMode ? 'border-slate-600 bg-slate-900 text-slate-100' : 'border-indigo-300 bg-white text-slate-900'} text-xs font-bold">
-                ${tierCfg.options.map(opt => `<option value="${opt.id}" ${opt.id === activeTier ? 'selected' : ''}>${opt.label}</option>`).join('')}
-              </select>
-            </div>
-            <div class="text-xs ${state.darkMode ? 'text-slate-400' : 'text-indigo-800/80'}">${tierCfg.summary}${owned ? '（切換即自動存入你的雲端卡夾）' : '（可自由切換試算比較）'}</div>
-            ${rule.tierAlert ? `<div class="text-xs font-bold ${state.darkMode ? 'text-amber-300' : 'text-rose-700'} leading-relaxed pt-0.5">${rule.tierAlert}</div>` : ''}
-          </div>` : '';
-
+        const tierShort = getTierShortLabel(card.id, activeTier);
         const prereq = CARD_PREREQ_CONFIG[card.id];
-        const prereqChipsHtml = prereq && prereq.tags && prereq.tags.length ? `
-          <div class="mt-2 flex flex-wrap items-center gap-1.5 text-xs">
-            ${prereq.tags.map(tg => `<span class="px-2 py-0.5 rounded-md ${state.darkMode ? 'bg-amber-950/70 text-amber-200 border border-amber-800' : 'bg-amber-50 text-amber-950 border border-amber-300'} font-bold">${tg}</span>`).join('')}
-          </div>` : '';
-
-        let capHtml = '';
-        if (primaryCalc.isAlreadyMaxed) {
-          capHtml = `<div class="mt-2.5 px-3 py-2 rounded-xl bg-rose-50 border border-rose-200 text-rose-900 text-xs font-semibold flex items-center justify-between gap-2"><span>📌 <strong>你已標記本月刷滿封頂</strong>（僅剩基本 ${rule.baseRate}%，次月自動歸零）</span><button onclick="event.stopPropagation(); markCardMaxed('${card.id}', 0)" class="underline font-extrabold shrink-0">恢復未滿</button></div>`;
-        } else if (primaryCalc.isCapped) {
-          capHtml = `<div class="mt-2.5 px-3 py-2 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs">⚠️ <strong>觸發加碼封頂！</strong>本月剩餘加碼額度 <strong>$${primaryCalc.remainingCap.toLocaleString()}</strong>（等效 ${primaryCalc.effectiveRate}%）。${secondBest ? `超額建議改刷【${secondBest.card.name}】！` : ''}</div>`;
-        }
-
-        const hitHtml = matchedKeywords && matchedKeywords.length > 0
-          ? `<div class="mt-1.5"><span class="px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-900 text-xs font-bold">🎯 命中官方特店：${matchedKeywords.slice(0, 3).join('、')}</span></div>`
-          : '';
-
         const cardUnclaimedPerks = state.perks.filter(p => !state.claimedPerks.includes(p.id) && p.cardIds.includes(card.id));
-        const perkAlertHtml = cardUnclaimedPerks.length > 0
-          ? `<div class="mt-2"><button type="button" onclick="event.stopPropagation(); jumpToCardPerks('${card.id}')" class="w-full px-3 py-1.5 rounded-xl bg-purple-50 hover:bg-purple-100 border border-purple-200 text-purple-900 text-xs font-extrabold flex items-center justify-between transition"><span>🎁 此卡有 ${cardUnclaimedPerks.length} 項可領優惠券／登錄未領！</span><span>前往領取 →</span></button></div>`
-          : '';
 
         const rewardColor = primaryCalc.reward < 0 ? 'text-rose-600' : (isTop ? 'text-blue-500' : (state.darkMode ? 'text-emerald-400' : 'text-slate-900'));
         const neutralChip = state.darkMode ? 'bg-slate-800 text-slate-300' : 'bg-slate-100 text-slate-700';
 
-        return `
-          <article onclick="toggleExpand('${card.id}')" class="rounded-2xl p-4 cursor-pointer transition ${cardBg}">
-            <div class="flex items-start justify-between gap-3">
-              <div class="min-w-0 flex-1">
-                <div class="flex flex-wrap items-center gap-1.5 mb-1">
-                  ${isTop ? '<span class="px-2 py-0.5 rounded-md bg-blue-600 text-white text-xs font-extrabold">🏆 第 1 名首選</span>' : `<span class="px-2 py-0.5 rounded-md ${neutralChip} text-xs font-bold">#${idx + 1}</span>`}
-                  ${owned ? `<span class="px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 text-xs font-bold">✓ 我有的卡 (${myStatus === 'new' ? '新戶期' : '舊戶'})</span>` : '<span class="px-2 py-0.5 rounded-md bg-purple-100 text-purple-800 text-xs font-bold">✨ 可考慮新辦</span>'}
-                  ${monthlySpent > 0 && !primaryCalc.isAlreadyMaxed ? `<span class="px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 text-xs font-bold">本月已刷 $${monthlySpent.toLocaleString()}</span>` : ''}
-                </div>
-                <div class="flex items-center gap-2">
-                  <span class="w-3 h-3 rounded-full bg-gradient-to-br ${card.color} shrink-0"></span>
-                  <h3 class="text-base font-extrabold truncate">${card.bank} · ${card.name}</h3>
-                </div>
-              </div>
-              <div class="text-right shrink-0">
-                <div class="text-xs text-slate-400">${state.amount > 0 ? (applyFxFee ? '扣手續費淨賺' : `刷 $${state.amount.toLocaleString()} 實拿`) : '最高回饋'}</div>
-                <div class="text-2xl font-black tabular-nums ${rewardColor}">${state.amount > 0 ? (primaryCalc.reward < 0 ? '-$' + Math.abs(primaryCalc.reward) : '$' + primaryCalc.reward.toLocaleString()) : primaryCalc.effectiveRate + '%'}</div>
-                <div class="text-xs font-bold ${primaryCalc.isCapped || applyFxFee ? 'text-amber-500' : 'text-emerald-500'}">${primaryCalc.isCapped || applyFxFee ? `實拿 ${primaryCalc.effectiveRate}%` : `回饋率 ${primaryCalc.nominalRate}%`}</div>
-              </div>
-            </div>
+        // 精簡封頂／低消提示（僅 1 行）
+        let miniStatusHtml = '';
+        if (primaryCalc.isAlreadyMaxed) {
+          miniStatusHtml = `<span class="px-1.5 py-0.5 rounded bg-rose-100 text-rose-800 text-[11px] font-bold">已刷滿</span>`;
+        } else if (primaryCalc.isCapped) {
+          miniStatusHtml = `<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[11px] font-bold">觸封頂</span>`;
+        } else if (primaryCalc.belowMinSpend) {
+          miniStatusHtml = `<span class="px-1.5 py-0.5 rounded bg-orange-100 text-orange-800 text-[11px] font-bold">未滿$${rule.minSpend}</span>`;
+        }
 
-            ${guardHtml}
-            ${prereqChipsHtml}
-            ${tierSelectorHtml}
-            ${hitHtml}
-            ${perkAlertHtml}
-
-            <div class="mt-2.5 pt-2.5 border-t ${state.darkMode ? 'border-slate-800' : 'border-slate-100'} flex flex-wrap gap-1.5 text-xs">
+        // 展開面板內的完整資訊（等級下拉、必備條件、新舊戶對照、通路說明、額度追蹤、特店清單）
+        const expandedHtml = isExpanded ? `
+          <div onclick="event.stopPropagation()" class="mt-2.5 pt-2.5 border-t ${state.darkMode ? 'border-slate-800' : 'border-slate-200'} text-xs space-y-2.5 cursor-default">
+            <div class="flex flex-wrap gap-1.5">
               <span class="px-2 py-0.5 rounded-md ${!useNewTier ? 'bg-slate-700 text-white font-bold' : neutralChip}">👤 舊戶 ${oldCalc.nominalRate}% ${oldCalc.capSpend > 0 ? `(上限$${oldCalc.capSpend.toLocaleString()})` : '(無上限)'}</span>
               <span class="px-2 py-0.5 rounded-md ${useNewTier ? 'bg-amber-500 text-white font-bold' : 'bg-amber-100 text-amber-900 font-semibold'}">🎁 新戶 ${newCalc.nominalRate}%</span>
-              <span class="px-2 py-0.5 rounded-md ${card.isCash ? 'bg-emerald-100 text-emerald-800' : 'bg-indigo-100 text-indigo-800'} font-semibold">${card.isCash ? '💵 ' : '🪙 '}${card.rewardUnit}</span>
-            </div>
-
-            <div class="mt-2 flex flex-wrap gap-1.5 text-xs">
-              <span class="px-2 py-0.5 rounded-md ${neutralChip}">${rule.switchPlan}</span>
+              <span class="px-2 py-0.5 rounded-md ${card.isCash ? 'bg-emerald-100 text-emerald-800' : 'bg-indigo-100 text-indigo-800'} font-semibold">${card.isCash ? '💵 ' : '🪙 '}${escHtml(card.rewardUnit)}</span>
+              <span class="px-2 py-0.5 rounded-md ${neutralChip}">${escHtml(rule.switchPlan)}</span>
               ${rule.needReg ? '<span class="px-2 py-0.5 rounded-md bg-rose-100 text-rose-800 font-bold">⚠️ 需登錄</span>' : ''}
               ${rule.minSpend > 0 ? `<span class="px-2 py-0.5 rounded-md bg-orange-100 text-orange-800 font-bold">⚠️ 低消 $${rule.minSpend}</span>` : ''}
             </div>
 
-            <p class="mt-2 text-xs ${state.darkMode ? 'text-slate-300' : 'text-slate-600'} leading-relaxed">${rule.channelNote}</p>
-            ${capHtml}
+            <p class="${state.darkMode ? 'text-slate-300' : 'text-slate-600'} leading-relaxed">${escHtml(rule.channelNote)}</p>
 
-            ${isExpanded ? `
-              <div onclick="event.stopPropagation()" class="mt-3 pt-3 border-t ${state.darkMode ? 'border-slate-800' : 'border-slate-200'} text-xs space-y-2.5 cursor-default">
-                ${prereq ? `
-                  <div class="p-2.5 rounded-xl ${state.darkMode ? 'bg-slate-800 border border-slate-700' : 'bg-amber-50/80 border border-amber-200'} space-y-1 leading-relaxed">
-                    <div class="font-extrabold ${state.darkMode ? 'text-amber-300' : 'text-amber-950'}">✅ 拿滿回饋必備條件：</div>
-                    <div>${prereq.mustDo}</div>
-                    <div class="${state.darkMode ? 'text-rose-300' : 'text-rose-800'} font-semibold">⚠️ 少做條件影響：${prereq.missPenalty}</div>
-                  </div>
-                ` : ''}
-                <div><strong>🎁 新戶首刷禮：</strong>${card.newOfferSummary}</div>
+            ${primaryCalc.isAlreadyMaxed ? `
+              <div class="px-2.5 py-1.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-900 font-semibold flex items-center justify-between gap-2">
+                <span>📌 已標記本月刷滿封頂（僅剩基本 ${rule.baseRate}%）</span>
+                <button onclick="markCardMaxed('${escJs(card.id)}', 0)" class="underline font-extrabold shrink-0">恢復未滿</button>
+              </div>` : (primaryCalc.isCapped ? `
+              <div class="px-2.5 py-1.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900">
+                ⚠️ <strong>觸發加碼封頂！</strong>本月剩餘加碼額度 <strong>$${primaryCalc.remainingCap.toLocaleString()}</strong>（等效 ${primaryCalc.effectiveRate}%）。${secondBest ? `超額建議改刷【${escHtml(secondBest.card.name)}】！` : ''}
+              </div>` : '')}
 
-                ${owned && rule.bonusCapSpend > 0 ? `
-                  <div class="p-2.5 rounded-xl ${state.darkMode ? 'bg-slate-800' : 'bg-slate-50 border border-slate-200'} flex flex-wrap items-center justify-between gap-2">
-                    <span class="font-bold">📊 本月（${state.currentMonth}）已刷額度追蹤（上限 $${rule.bonusCapSpend.toLocaleString()}）：</span>
-                    <div class="flex items-center gap-1.5">
-                      <input id="spent-inp-${card.id}" type="number" min="0" step="100" value="${monthlySpent}" class="w-24 px-2 py-1 rounded-lg border border-slate-300 bg-white text-slate-900 text-xs font-bold" />
-                      <button type="button" onclick="saveSpentFromInput('${card.id}')" class="px-2.5 py-1 rounded-lg bg-blue-600 text-white font-bold">記錄</button>
-                      <button type="button" onclick="markCardMaxed('${card.id}', ${primaryCalc.isAlreadyMaxed ? 0 : rule.bonusCapSpend})" class="px-2.5 py-1 rounded-lg ${primaryCalc.isAlreadyMaxed ? 'bg-emerald-600 text-white' : 'bg-amber-500 text-white'} font-bold">${primaryCalc.isAlreadyMaxed ? '恢復未滿' : '📌 一鍵標記已刷滿'}</button>
-                    </div>
-                  </div>
-                ` : ''}
-
-                <div class="font-bold">🏪 官方收錄特店（共 ${rule.keywords.length} 項，點店名可跨卡比價）：</div>
-                <div class="flex flex-wrap gap-1.5 max-h-44 overflow-y-auto">
-                  ${rule.keywords.map(kw => {
-                    const hit = terms.length && textMatchesTerms(kw, terms);
-                    return `<button type="button" onclick="quickSearch('${kw.replace(/'/g, "\\'")}')" class="px-2 py-0.5 rounded-md text-xs ${hit ? 'bg-amber-300 text-slate-950 font-extrabold' : (state.darkMode ? 'bg-slate-800 text-slate-200 hover:bg-slate-700' : 'bg-slate-100 text-slate-700 hover:bg-blue-100')}">${kw}</button>`;
-                  }).join('')}
+            ${tierCfg ? `
+              <div class="p-2 rounded-xl ${state.darkMode ? 'bg-slate-800 border border-slate-700' : 'bg-indigo-50/70 border border-indigo-200'} space-y-1">
+                <div class="flex flex-wrap items-center justify-between gap-1.5">
+                  <span class="font-extrabold ${state.darkMode ? 'text-indigo-300' : 'text-indigo-950'}">🎖️ ${escHtml(tierCfg.label)}：</span>
+                  <select onchange="setCardMyTier('${escJs(card.id)}', this.value)" class="flex-1 sm:flex-initial max-w-full px-2 py-1 rounded-lg border ${state.darkMode ? 'border-slate-600 bg-slate-900 text-slate-100' : 'border-indigo-300 bg-white text-slate-900'} text-xs font-bold">
+                    ${tierCfg.options.map(opt => `<option value="${escHtml(opt.id)}" ${opt.id === activeTier ? 'selected' : ''}>${escHtml(opt.label)}</option>`).join('')}
+                  </select>
                 </div>
-                <div class="pt-1 flex justify-between items-center">
-                  <button type="button" onclick="toggleExpand('${card.id}')" class="text-slate-400 underline">收起詳情</button>
-                  <button type="button" onclick="setCardOwned('${card.id}', ${!owned})" class="px-3 py-1 rounded-lg ${owned ? 'bg-slate-200 text-slate-800' : 'bg-blue-600 text-white'} font-bold">${owned ? '移出我的卡夾' : '➕ 加入我有的卡'}</button>
+                <div class="${state.darkMode ? 'text-slate-400' : 'text-indigo-800/80'}">${escHtml(tierCfg.summary)}</div>
+                ${rule.tierAlert ? `<div class="font-bold ${state.darkMode ? 'text-amber-300' : 'text-rose-700'} leading-relaxed pt-0.5">${escHtml(rule.tierAlert)}</div>` : ''}
+              </div>` : ''}
+
+            ${prereq ? `
+              <div class="p-2.5 rounded-xl ${state.darkMode ? 'bg-slate-800 border border-slate-700' : 'bg-amber-50/80 border border-amber-200'} space-y-1 leading-relaxed">
+                <div class="font-extrabold ${state.darkMode ? 'text-amber-300' : 'text-amber-950'}">✅ 拿滿回饋必備條件：</div>
+                <div>${escHtml(prereq.mustDo)}</div>
+                <div class="${state.darkMode ? 'text-rose-300' : 'text-rose-800'} font-semibold">⚠️ 少做影響：${escHtml(prereq.missPenalty)}</div>
+              </div>` : ''}
+
+            <div><strong>🎁 新戶首刷禮：</strong>${escHtml(card.newOfferSummary)}</div>
+
+            ${owned && rule.bonusCapSpend > 0 ? `
+              <div class="p-2 rounded-xl ${state.darkMode ? 'bg-slate-800' : 'bg-slate-50 border border-slate-200'} flex flex-wrap items-center justify-between gap-2">
+                <span class="font-bold">📊 ${escHtml(state.currentMonth)} 已刷（上限 $${rule.bonusCapSpend.toLocaleString()}）：</span>
+                <div class="flex items-center gap-1.5">
+                  <input id="spent-inp-${escHtml(card.id)}" type="number" min="0" step="100" value="${monthlySpent}" class="w-20 px-2 py-1 rounded-lg border border-slate-300 bg-white text-slate-900 text-xs font-bold" />
+                  <button type="button" onclick="saveSpentFromInput('${escJs(card.id)}')" class="px-2 py-1 rounded-lg bg-blue-600 text-white font-bold">記錄</button>
+                  <button type="button" onclick="markCardMaxed('${escJs(card.id)}', ${primaryCalc.isAlreadyMaxed ? 0 : rule.bonusCapSpend})" class="px-2 py-1 rounded-lg ${primaryCalc.isAlreadyMaxed ? 'bg-emerald-600 text-white' : 'bg-amber-500 text-white'} font-bold">${primaryCalc.isAlreadyMaxed ? '恢復' : '標記已滿'}</button>
                 </div>
               </div>` : ''}
+
+            <div class="font-bold">🏪 官方收錄特店（共 ${rule.keywords.length} 項，點店名比價）：</div>
+            <div class="flex flex-wrap gap-1.5 max-h-40 overflow-y-auto">
+              ${rule.keywords.map(kw => {
+                const hit = terms.length && textMatchesTerms(kw, terms);
+                return `<button type="button" onclick="quickSearch('${escJs(kw)}')" class="px-2 py-0.5 rounded-md text-xs ${hit ? 'bg-amber-300 text-slate-950 font-extrabold' : (state.darkMode ? 'bg-slate-800 text-slate-200 hover:bg-slate-700' : 'bg-slate-100 text-slate-700 hover:bg-blue-100')}">${escHtml(kw)}</button>`;
+              }).join('')}
+            </div>
+
+            <div class="pt-1 flex justify-between items-center">
+              <button type="button" onclick="toggleExpand('${escJs(card.id)}')" class="text-slate-400 underline">收起詳情 ▲</button>
+              <button type="button" onclick="setCardOwned('${escJs(card.id)}', ${!owned})" class="px-3 py-1 rounded-lg ${owned ? 'bg-slate-200 text-slate-800' : 'bg-blue-600 text-white'} font-bold">${owned ? '移出我的卡夾' : '➕ 加入我有的卡'}</button>
+            </div>
+          </div>` : '';
+
+        return `
+          <article onclick="toggleExpand('${escJs(card.id)}')" class="rounded-2xl p-3 cursor-pointer transition ${cardBg}">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center gap-1.5 mb-0.5">
+                  ${isTop ? '<span class="px-1.5 py-0.5 rounded bg-blue-600 text-white text-[11px] font-extrabold shrink-0">🏆 首選</span>' : `<span class="px-1.5 py-0.5 rounded ${neutralChip} text-[11px] font-bold shrink-0">#${idx + 1}</span>`}
+                  ${owned ? `<span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[11px] font-bold shrink-0">✓ 持有</span>` : '<span class="px-1.5 py-0.5 rounded bg-purple-100 text-purple-800 text-[11px] font-bold shrink-0">未持有</span>'}
+                  ${miniStatusHtml}
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <span class="w-2.5 h-2.5 rounded-full bg-gradient-to-br ${card.color} shrink-0"></span>
+                  <h3 class="text-sm sm:text-base font-extrabold truncate">${escHtml(card.bank)} · ${escHtml(card.name)}</h3>
+                </div>
+              </div>
+              <div class="text-right shrink-0 leading-tight">
+                <div class="text-xl font-black tabular-nums ${rewardColor}">${state.amount > 0 ? (primaryCalc.reward < 0 ? '-$' + Math.abs(primaryCalc.reward) : '$' + primaryCalc.reward.toLocaleString()) : primaryCalc.effectiveRate + '%'}</div>
+                <div class="text-[11px] font-bold ${primaryCalc.isCapped || applyFxFee ? 'text-amber-500' : 'text-emerald-600'}">${primaryCalc.isCapped || applyFxFee ? `實拿 ${primaryCalc.effectiveRate}%` : `${primaryCalc.nominalRate}%`}</div>
+              </div>
+            </div>
+
+            ${guardHtml}
+
+            <div class="mt-2 flex items-center justify-between gap-1.5 text-[11px]">
+              <div class="flex items-center gap-1.5 min-w-0 overflow-hidden">
+                ${tierShort ? `<span class="px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-800 font-bold shrink-0">🎖️ ${escHtml(tierShort)}</span>` : ''}
+                ${matchedKeywords && matchedKeywords.length > 0 ? `<span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-900 font-bold truncate">🎯 ${escHtml(matchedKeywords[0])}</span>` : ''}
+                ${cardUnclaimedPerks.length > 0 ? `<button type="button" onclick="event.stopPropagation(); jumpToCardPerks('${escJs(card.id)}')" class="px-1.5 py-0.5 rounded bg-purple-100 text-purple-800 font-extrabold shrink-0">🎁 ${cardUnclaimedPerks.length}張券 →</button>` : ''}
+              </div>
+              <span class="text-slate-400 font-semibold shrink-0">${isExpanded ? '收起 ▲' : '詳情 ▾'}</span>
+            </div>
+
+            ${expandedHtml}
           </article>`;
       }).join('');
     }
@@ -1582,8 +2048,9 @@
       }, spentVal > 0 ? `📌 已記錄本月已刷 $${spentVal.toLocaleString()}，自動重算排行！` : '✅ 已恢復本月可用額度！');
     }
 
-    // ==================== 我的信用卡 ＋ 許願池（完整深色適配） ====================
+    // ==================== 我的信用卡 ＋ 許願池（P2-6 保留捲動位置 & P2-7 aria-label） ====================
     function renderWalletList() {
+      const savedScrollY = window.scrollY;
       const kw = (document.getElementById('wallet-filter')?.value || '').trim().toLowerCase();
       const d = state.darkMode;
       document.getElementById('wallet-grid').innerHTML = state.cards
@@ -1600,22 +2067,23 @@
             <div class="rounded-xl p-3 space-y-2 ${boxCls}">
               <div class="flex items-center justify-between gap-2">
                 <label class="flex items-center gap-2.5 cursor-pointer min-w-0 flex-1">
-                  <input type="checkbox" ${w.owned ? 'checked' : ''} onchange="setCardOwned('${c.id}', this.checked)" class="w-4 h-4 rounded accent-blue-600 shrink-0" />
+                  <input type="checkbox" aria-label="持有 ${escHtml(c.bank)} ${escHtml(c.name)}" ${w.owned ? 'checked' : ''} onchange="setCardOwned('${escJs(c.id)}', this.checked)" class="w-4 h-4 rounded accent-blue-600 shrink-0" />
                   <span class="w-2.5 h-8 rounded-full bg-gradient-to-b ${c.color} shrink-0"></span>
-                  <div class="min-w-0"><div class="text-xs text-slate-400 font-semibold">${c.bank}</div><div class="text-sm font-extrabold truncate">${c.name}</div></div>
+                  <div class="min-w-0"><div class="text-xs text-slate-400 font-semibold">${escHtml(c.bank)}</div><div class="text-sm font-extrabold truncate">${escHtml(c.name)}</div></div>
                 </label>
-                ${w.owned ? `<select onchange="setCardMyStatus('${c.id}', this.value)" class="px-2 py-1 rounded-lg border ${d ? 'border-slate-600 bg-slate-700 text-slate-100' : 'border-blue-300 bg-white text-slate-800'} text-xs font-bold"><option value="existing" ${w.myStatus === 'existing' ? 'selected' : ''}>👤 舊戶</option><option value="new" ${w.myStatus === 'new' ? 'selected' : ''}>🎁 新戶期</option></select>` : '<span class="text-xs text-slate-400">未持有</span>'}
+                ${w.owned ? `<select aria-label="${escHtml(c.name)} 戶別" onchange="setCardMyStatus('${escJs(c.id)}', this.value)" class="px-2 py-1 rounded-lg border ${d ? 'border-slate-600 bg-slate-700 text-slate-100' : 'border-blue-300 bg-white text-slate-800'} text-xs font-bold"><option value="existing" ${w.myStatus === 'existing' ? 'selected' : ''}>👤 舊戶</option><option value="new" ${w.myStatus === 'new' ? 'selected' : ''}>🎁 新戶期</option></select>` : '<span class="text-xs text-slate-400">未持有</span>'}
               </div>
-              ${prereq && prereq.tags ? `<div class="flex flex-wrap gap-1 pl-6">${prereq.tags.map(tg => `<span class="px-1.5 py-0.5 rounded text-xs ${d ? 'bg-slate-700 text-amber-200' : 'bg-amber-100/80 text-amber-950'} font-semibold">${tg}</span>`).join('')}</div>` : ''}
+              ${prereq && prereq.tags ? `<div class="flex flex-wrap gap-1 pl-6">${prereq.tags.map(tg => `<span class="px-1.5 py-0.5 rounded text-xs ${d ? 'bg-slate-700 text-amber-200' : 'bg-amber-100/80 text-amber-950'} font-semibold">${escHtml(tg)}</span>`).join('')}</div>` : ''}
               ${w.owned && tierCfg ? `
                 <div class="pl-6 pt-1 flex flex-wrap items-center gap-1.5 text-xs">
                   <span class="font-extrabold ${d ? 'text-indigo-300' : 'text-indigo-900'}">🎖️ 我的等級：</span>
-                  <select onchange="setCardMyTier('${c.id}', this.value)" class="flex-1 min-w-0 px-2 py-1 rounded-lg border ${d ? 'border-slate-600 bg-slate-700 text-slate-100' : 'border-indigo-300 bg-white text-slate-900'} text-xs font-bold">
-                    ${tierCfg.options.map(opt => `<option value="${opt.id}" ${opt.id === activeTier ? 'selected' : ''}>${opt.label}</option>`).join('')}
+                  <select aria-label="${escHtml(c.name)} 等級" onchange="setCardMyTier('${escJs(c.id)}', this.value)" class="flex-1 min-w-0 px-2 py-1 rounded-lg border ${d ? 'border-slate-600 bg-slate-700 text-slate-100' : 'border-indigo-300 bg-white text-slate-900'} text-xs font-bold">
+                    ${tierCfg.options.map(opt => `<option value="${escHtml(opt.id)}" ${opt.id === activeTier ? 'selected' : ''}>${escHtml(opt.label)}</option>`).join('')}
                   </select>
                 </div>` : ''}
             </div>`;
         }).join('');
+      window.scrollTo(0, savedScrollY);
     }
 
     function setCardOwned(cardId, owned) {
@@ -1699,8 +2167,8 @@
       }
       el.innerHTML = '<div class="text-xs font-bold text-pink-900 mb-1">📋 目前許願池進度：</div>' + state.wishes.map(w => `
         <div class="px-2.5 py-1.5 rounded-lg bg-white/90 border border-pink-200 flex items-center justify-between gap-2 text-xs text-slate-800">
-          <span class="font-bold truncate">${w.bank ? w.bank + ' · ' : ''}${w.cardName} <span class="text-pink-600">(${w.votes} 人許願)</span></span>
-          <span class="px-2 py-0.5 rounded-full text-xs font-bold shrink-0 ${w.status.includes('✅') ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">${w.status === '待處理' ? '⏳ 每3天排程自動入庫' : w.status}</span>
+          <span class="font-bold truncate">${w.bank ? escHtml(w.bank) + ' · ' : ''}${escHtml(w.cardName)} <span class="text-pink-600">(${w.votes} 人許願)</span></span>
+          <span class="px-2 py-0.5 rounded-full text-xs font-bold shrink-0 ${w.status.includes('✅') ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">${w.status === '待處理' ? '⏳ 每3天排程自動入庫' : escHtml(w.status)}</span>
         </div>
       `).join('');
     }
@@ -1722,7 +2190,7 @@
       }
     }
 
-    // ==================== 常用愛店（完整深色適配） ====================
+    // ==================== 常用愛店（P1-10 XSS 安全修復） ====================
     function saveCurrentUnknownStore() {
       const name = state.query.trim(), cat = document.getElementById('save-store-cat').value;
       if (!name) return;
@@ -1753,17 +2221,17 @@
       el.innerHTML = state.savedStores.map((s, i) => `
         <div class="rounded-xl border ${d ? 'border-slate-800 bg-slate-800 text-slate-100' : 'border-slate-200 bg-white text-slate-900'} px-3.5 py-2.5 flex items-center justify-between gap-2">
           <div class="min-w-0">
-            <div class="flex items-center gap-2"><span class="text-sm font-extrabold truncate">${s.name}</span><span class="px-2 py-0.5 rounded-md bg-blue-100 text-blue-800 text-xs font-bold shrink-0">${CAT_LABELS[s.cat] || s.cat}</span></div>
-            <div class="text-xs text-slate-400 mt-0.5">${s.patrolNote || ('新增於 ' + s.addedAt + ' · 🔄 每週一 09:00 自動巡邏新優惠')}</div>
+            <div class="flex items-center gap-2"><span class="text-sm font-extrabold truncate">${escHtml(s.name)}</span><span class="px-2 py-0.5 rounded-md bg-blue-100 text-blue-800 text-xs font-bold shrink-0">${escHtml(CAT_LABELS[s.cat] || s.cat)}</span></div>
+            <div class="text-xs text-slate-400 mt-0.5">${escHtml(s.patrolNote || ('新增於 ' + s.addedAt + ' · 🔄 每 3 天 09:00 自動巡邏新優惠'))}</div>
           </div>
           <div class="flex items-center gap-2 shrink-0">
-            <button onclick="switchTab('search'); quickSearch('${s.name.replace(/'/g, "\\'")}')" class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 text-xs font-bold">試算</button>
+            <button onclick="switchTab('search'); quickSearch('${escJs(s.name)}')" class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 text-xs font-bold">試算</button>
             <button onclick="removeSavedStore(${i})" class="px-2 py-1 text-slate-400 hover:text-rose-500 text-xs font-bold">刪除</button>
           </div>
         </div>`).join('');
     }
 
-    // ==================== 管理員專屬面板 ====================
+    // ==================== 管理員專屬面板（P1-10 XSS 安全修復） ====================
     function renderAdminPanel() {
       if (!state.adminData) return;
       const adm = state.adminData;
@@ -1779,18 +2247,18 @@
         return `
           <div class="rounded-xl border ${rowCls} px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
             <div>
-              <span class="font-extrabold text-sm">${u.name}</span>
-              <span class="text-slate-400 ml-1">(ID: ${u.id})</span>
+              <span class="font-extrabold text-sm">${escHtml(u.name)}</span>
+              <span class="text-slate-400 ml-1">(ID: ${escHtml(u.id)})</span>
               <span class="ml-1.5 px-2 py-0.5 rounded-full font-bold ${isOwner ? 'bg-indigo-100 text-indigo-800' : (u.enabled ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800')}">
                 ${isOwner ? '👑 管理員' : (u.enabled ? '啟用中' : '已停用')}
               </span>
-              <div class="text-slate-400 mt-0.5">${u.note || ''}</div>
+              <div class="text-slate-400 mt-0.5">${escHtml(u.note || '')}</div>
             </div>
             ${!isOwner ? `
               <div class="flex items-center gap-1.5">
-                <button onclick="adminPromptResetPass('${u.id.replace(/'/g, "\\'")}', '${u.name.replace(/'/g, "\\'")}')" class="px-2.5 py-1 rounded-lg bg-blue-100 text-blue-800 font-bold">🔑 重設密碼</button>
-                <button onclick="adminToggleUser('${u.id.replace(/'/g, "\\'")}', ${!u.enabled})" class="px-2.5 py-1 rounded-lg ${u.enabled ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800'} font-bold">${u.enabled ? '停用' : '啟用'}</button>
-                <button onclick="adminDeleteUser('${u.id.replace(/'/g, "\\'")}')" class="px-2 py-1 rounded-lg text-rose-500 hover:bg-rose-50 font-bold">刪除</button>
+                <button onclick="adminPromptResetPass('${escJs(u.id)}', '${escJs(u.name)}')" class="px-2.5 py-1 rounded-lg bg-blue-100 text-blue-800 font-bold">🔑 重設密碼</button>
+                <button onclick="adminToggleUser('${escJs(u.id)}', ${!u.enabled})" class="px-2.5 py-1 rounded-lg ${u.enabled ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800'} font-bold">${u.enabled ? '停用' : '啟用'}</button>
+                <button onclick="adminDeleteUser('${escJs(u.id)}')" class="px-2 py-1 rounded-lg text-rose-500 hover:bg-rose-50 font-bold">刪除</button>
               </div>
             ` : ''}
           </div>`;
@@ -1802,8 +2270,8 @@
       } else {
         wEl.innerHTML = state.wishes.map(w => `
           <div class="rounded-xl border ${d ? 'border-slate-800 bg-slate-800 text-slate-100' : 'border-slate-200 bg-white text-slate-900'} px-3 py-2 flex items-center justify-between gap-2 text-xs">
-            <div><strong>${w.bank ? w.bank + ' ' : ''}${w.cardName}</strong> · ${w.votes} 票 · 許願者：${w.wishedBy || '好友'} (${w.status})</div>
-            <button onclick="adminDeleteWish('${w.cardName.replace(/'/g, "\\'")}')" class="text-rose-500 font-bold shrink-0">移除</button>
+            <div><strong>${w.bank ? escHtml(w.bank) + ' ' : ''}${escHtml(w.cardName)}</strong> · ${w.votes} 票 · 許願者：${escHtml(w.wishedBy || '好友')} (${escHtml(w.status)})</div>
+            <button onclick="adminDeleteWish('${escJs(w.cardName)}')" class="text-rose-500 font-bold shrink-0">移除</button>
           </div>`).join('');
       }
     }
@@ -1830,11 +2298,11 @@
     async function adminPromptResetPass(uid, name) {
       const np = prompt(`請輸入要幫「${name}」重設的新密碼（至少 4 碼）：`);
       if (!np || np.trim().length < 4) return;
-      await postCloudAction({ action: 'adminResetUserPass', targetUserId: uid, newPassword: np.trim() }, `✅ 已將「${name}」的密碼重設為 ${np.trim()}`);
+      await postCloudAction({ action: 'adminResetUserPass', targetUserId: uid, newPassword: np.trim() }, `✅ 已將「${name}」的密碼重設（雜湊加密）`);
     }
 
     async function adminDeleteUser(uid) {
-      const ok = await postCloudAction({ action: 'adminDeleteUser', targetUserId: uid }, `🗑️ 已刪除帳號 ${uid} 及其測試資料`);
+      const ok = await postCloudAction({ action: 'adminDeleteUser', targetUserId: uid }, `🗑️ 已刪除帳號 ${uid} 及其資料`);
       if (ok) refreshFromCloud(false);
     }
 
@@ -1843,7 +2311,7 @@
       if (ok) refreshFromCloud(false);
     }
 
-    // ==================== 🎁 可領優惠券 ＆ 限時登錄專區 ====================
+    // ==================== 🎁 可領優惠券（P2-8 右上角精簡勾選 ＋ P0-12 過期灰化 ＋ 搜尋框） ====================
     function setPerkScope(sc) { state.perkScope = sc; state.perkCardFilter = null; renderPerksTab(); }
     function setPerkType(tp) { state.perkType = tp; renderPerksTab(); }
     function toggleHideClaimed(flag) { state.hideClaimed = flag; renderPerksTab(); }
@@ -1867,6 +2335,8 @@
 
     function renderPerksTab() {
       const d = state.darkMode;
+      const todayStr = getTaipeiDateStr();
+      const searchQ = (document.getElementById('perk-search-input')?.value || '').trim().toLowerCase();
       const act = 'bg-purple-600 text-white shadow-sm', idle = d ? 'text-slate-300' : 'text-slate-600';
       document.getElementById('pscope-mine').className = `flex-1 sm:flex-initial px-3 py-1.5 rounded-lg text-xs font-bold ${state.perkScope === 'mine' && !state.perkCardFilter ? act : idle}`;
       document.getElementById('pscope-all').className  = `flex-1 sm:flex-initial px-3 py-1.5 rounded-lg text-xs font-bold ${state.perkScope === 'all' || state.perkCardFilter ? act : idle}`;
@@ -1874,7 +2344,7 @@
       const clearBtn = document.getElementById('btn-clear-perk-card-filter');
       if (state.perkCardFilter) {
         const cObj = state.cards.find(c => c.id === state.perkCardFilter);
-        clearBtn.textContent = `✕ 目前僅顯示【${cObj ? cObj.name : state.perkCardFilter}】可領優惠（點此看全部）`;
+        clearBtn.textContent = `✕ 目前僅顯示【${cObj ? cObj.name : state.perkCardFilter}】可領優惠`;
         clearBtn.classList.remove('hidden');
       } else {
         clearBtn.classList.add('hidden');
@@ -1882,71 +2352,79 @@
 
       document.querySelectorAll('.ptype-btn').forEach(btn => {
         const isAct = btn.dataset.ptype === state.perkType;
-        btn.className = 'ptype-btn px-3 py-1.5 rounded-full border text-xs font-bold shrink-0 ' +
+        btn.className = 'ptype-btn px-2.5 py-1 rounded-full border text-xs font-bold ' +
           (isAct ? 'bg-purple-600 text-white border-purple-600 shadow-sm' : (d ? 'bg-slate-900 text-slate-300 border-slate-800' : 'bg-white text-slate-700 border-slate-200'));
       });
 
       const TYPE_BADGE = {
-        coupon:   { label: '🎟️ App 免搶領券', cls: 'bg-purple-100 text-purple-800' },
-        register: { label: '⏰ 限時搶登錄',   cls: 'bg-rose-100 text-rose-800' },
-        cardday:  { label: '📅 卡友日／任務', cls: 'bg-sky-100 text-sky-800' }
+        coupon:   { label: '🎟️ 領券', cls: 'bg-purple-100 text-purple-800' },
+        register: { label: '⏰ 登錄', cls: 'bg-rose-100 text-rose-800' },
+        cardday:  { label: '📅 任務', cls: 'bg-sky-100 text-sky-800' }
       };
 
       const filtered = state.perks.filter(p => {
         const isClaimed = state.claimedPerks.includes(p.id);
         if (state.hideClaimed && isClaimed) return false;
-        if (state.perkCardFilter) return p.cardIds.includes(state.perkCardFilter);
+        if (state.perkCardFilter && !p.cardIds.includes(state.perkCardFilter)) return false;
         if (state.perkType !== 'all' && p.type !== state.perkType) return false;
-        if (state.perkScope === 'mine') {
+        if (searchQ) {
+          const hay = [p.title, p.summary, p.bank, p.howTo, ...(p.keywords || [])].join(' ').toLowerCase();
+          if (!hay.includes(searchQ)) return false;
+        }
+        if (!state.perkCardFilter && state.perkScope === 'mine') {
           return p.cardIds.some(cid => cid === 'ALL' || (state.myWallet[cid] && state.myWallet[cid].owned));
         }
         return true;
       });
 
-      // 未領取排前面，已領取排後面
-      filtered.sort((a, b) => Number(state.claimedPerks.includes(a.id)) - Number(state.claimedPerks.includes(b.id)));
+      filtered.sort((a, b) => {
+        const expA = Number(Boolean(a.deadline && a.deadline < todayStr));
+        const expB = Number(Boolean(b.deadline && b.deadline < todayStr));
+        if (expA !== expB) return expA - expB;
+        return Number(state.claimedPerks.includes(a.id)) - Number(state.claimedPerks.includes(b.id));
+      });
 
       const listEl = document.getElementById('perks-list');
       if (!filtered.length) {
-        listEl.innerHTML = `<div class="col-span-full rounded-2xl border border-dashed ${d ? 'border-slate-700 bg-slate-900' : 'border-slate-300 bg-white'} p-6 text-center space-y-2"><div class="text-sm font-extrabold">🎉 太棒了！目前篩選範圍內沒有尚未領取的優惠</div><div class="text-xs text-slate-400">你可以切換看「🌐 全部銀行好康」或取消「隱藏已領取」檢視歷史項目</div></div>`;
+        listEl.innerHTML = `<div class="col-span-full rounded-2xl border border-dashed ${d ? 'border-slate-700 bg-slate-900' : 'border-slate-300 bg-white'} p-6 text-center space-y-2"><div class="text-sm font-extrabold">🎉 目前篩選範圍內沒有尚未領取的優惠</div><div class="text-xs text-slate-400">可切換「🌐 全部銀行好康」或清除搜尋字</div></div>`;
         return;
       }
 
       listEl.innerHTML = filtered.map(p => {
         const isClaimed = state.claimedPerks.includes(p.id);
+        const isExpired = Boolean(p.deadline && p.deadline < todayStr);
         const tb = TYPE_BADGE[p.type] || TYPE_BADGE.coupon;
         const cardNames = p.cardIds.map(cid => {
           const found = state.cards.find(c => c.id === cid);
           return found ? found.name : cid;
         }).join('、');
 
-        const boxCls = isClaimed
-          ? (d ? 'bg-slate-900/60 border border-slate-800 opacity-70' : 'bg-slate-100/80 border border-slate-200 opacity-75')
+        const boxCls = (isClaimed || isExpired)
+          ? (d ? 'bg-slate-900/60 border border-slate-800 opacity-65' : 'bg-slate-100/80 border border-slate-200 opacity-70')
           : (d ? 'bg-slate-900 border border-purple-500/40 shadow-sm' : 'bg-white border border-purple-200 shadow-sm');
 
         return `
-          <div class="rounded-2xl p-4 flex flex-col justify-between gap-3 transition ${boxCls}">
-            <div class="space-y-2">
-              <div class="flex flex-wrap items-center justify-between gap-1.5">
-                <div class="flex flex-wrap items-center gap-1.5">
-                  <span class="px-2 py-0.5 rounded-md text-xs font-extrabold ${tb.cls}">${tb.label}</span>
-                  <span class="px-2 py-0.5 rounded-md ${d ? 'bg-slate-800 text-slate-300' : 'bg-slate-100 text-slate-700'} text-xs font-bold">${p.bank}</span>
+          <div class="rounded-2xl p-3.5 flex flex-col justify-between gap-2 transition ${boxCls}">
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between gap-1.5">
+                <div class="flex items-center gap-1.5 min-w-0">
+                  <span class="px-2 py-0.5 rounded-md text-[11px] font-extrabold shrink-0 ${tb.cls}">${tb.label}</span>
+                  <span class="px-2 py-0.5 rounded-md ${d ? 'bg-slate-800 text-slate-300' : 'bg-slate-100 text-slate-700'} text-[11px] font-bold truncate">${escHtml(p.bank)}</span>
+                  ${isExpired ? '<span class="px-1.5 py-0.5 rounded bg-slate-300 text-slate-700 text-[11px] font-bold shrink-0">已過期</span>' : (p.deadline ? `<span class="text-[11px] text-slate-400 shrink-0">至 ${escHtml(p.deadline)}</span>` : '')}
                 </div>
-                ${p.deadline ? `<span class="text-xs font-semibold text-slate-400">至 ${p.deadline}</span>` : ''}
+                <button type="button" onclick="toggleClaimPerk('${escJs(p.id)}')" aria-label="${isClaimed ? '取消已領' : '標記已領'} ${escHtml(p.title)}" title="${isClaimed ? '已領取（點此取消）' : '標記已領'}" class="w-7 h-7 rounded-full flex items-center justify-center text-xs font-extrabold border shrink-0 transition ${isClaimed ? 'bg-emerald-600 text-white border-emerald-600' : (d ? 'border-slate-700 bg-slate-800 text-slate-300' : 'border-slate-300 bg-slate-50 text-slate-600 hover:bg-emerald-50')}">
+                  ${isClaimed ? '✓' : '○'}
+                </button>
               </div>
-              <h3 class="text-sm sm:text-base font-extrabold leading-snug">${isClaimed ? '✓ ' : ''}${p.title}</h3>
-              <p class="text-xs ${d ? 'text-emerald-300' : 'text-emerald-800'} font-bold leading-relaxed">💰 ${p.summary}</p>
-              <div class="p-2.5 rounded-xl ${d ? 'bg-slate-800 text-slate-200' : 'bg-purple-50/70 text-purple-950'} text-xs font-medium leading-relaxed">
-                ${p.howTo}
+              <h3 class="text-sm font-extrabold leading-snug">${escHtml(p.title)}</h3>
+              <p class="text-xs ${d ? 'text-emerald-300' : 'text-emerald-800'} font-bold leading-relaxed">💰 ${escHtml(p.summary)}</p>
+              <div class="p-2 rounded-xl ${d ? 'bg-slate-800 text-slate-200' : 'bg-purple-50/70 text-purple-950'} text-xs leading-relaxed">
+                ${escHtml(p.howTo)}
               </div>
-              <div class="text-xs text-slate-400">適用卡別：${cardNames}</div>
-            </div>
-
-            <div class="pt-2 border-t ${d ? 'border-slate-800' : 'border-slate-100'} flex items-center justify-between gap-2">
-              ${p.url ? `<a href="${p.url}" target="_blank" rel="noopener noreferrer" class="flex-1 py-2 px-3 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-extrabold text-center transition">🔗 前往領券／登錄 ↗</a>` : '<span class="flex-1"></span>'}
-              <button type="button" onclick="toggleClaimPerk('${p.id}')" class="py-2 px-3 rounded-xl text-xs font-extrabold border transition shrink-0 ${isClaimed ? 'bg-emerald-600 text-white border-emerald-600' : (d ? 'border-slate-700 bg-slate-800 text-slate-200 hover:bg-slate-700' : 'border-slate-300 bg-slate-50 text-slate-800 hover:bg-emerald-50')}">
-                ${isClaimed ? '✓ 已領取' : '✅ 標記已領'}
-              </button>
+              <div class="flex items-center justify-between gap-2 pt-0.5">
+                <span class="text-[11px] text-slate-400 truncate">適用：${escHtml(cardNames)}</span>
+                ${p.url ? `<a href="${escHtml(p.url)}" target="_blank" rel="noopener noreferrer" class="px-3 py-1 rounded-lg bg-purple-600 hover:bg-purple-700 text-white text-xs font-extrabold shrink-0 transition">領取 ↗</a>` : ''}
+              </div>
             </div>
           </div>`;
       }).join('');
