@@ -1645,6 +1645,14 @@
           const isJapanOnlyRule = r.cats.length === 1 && r.cats[0] === 'japan';
           if (isJapanOnlyRule && !isOverseasContext) continue;
 
+          // P0-11：Live+ 亞洲餐飲加碼（cats 同時含 japan 與 restaurant）必須有餐飲語境或餐飲分類，搜裸國名「日本」不命中
+          if (card.id === 'hsbc-liveplus' && r.cats.includes('japan') && r.cats.includes('restaurant')) {
+            const hasDiningContext = state.category === 'restaurant' ||
+              ['餐廳', '餐飲', '美食', '拉麵', '壽司', '燒肉', '居酒屋', '咖啡', '吃飯', '聚餐', 'restaurant', 'dining', 'ramen', 'sushi', 'food']
+                .some(dk => rawLower.includes(dk));
+            if (!hasDiningContext) continue;
+          }
+
           // P0-8 嚴格超商／量販防呆：規則 keywords 必須明確含台灣超商或量販店名
           if (isCvsOrPxSearch) {
             const explicitMart = r.keywords.some(k => MART_EXPLICIT_STORES.some(ms => k.toLowerCase().includes(ms)));
